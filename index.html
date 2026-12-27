@@ -338,7 +338,7 @@
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged, setPersistence, browserLocalPersistence } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
     import {
       getFirestore, doc, setDoc, getDoc, updateDoc, increment, deleteDoc,
       collection, query, orderBy, limit, where, onSnapshot, serverTimestamp
@@ -356,6 +356,8 @@
 
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
+    // Keep user signed in across F5 / browser restarts
+    setPersistence(auth, browserLocalPersistence).catch(() => {});
     const db = getFirestore(app);
     const provider = new GoogleAuthProvider();
 
@@ -1261,12 +1263,15 @@
     let currentUser = null;
     let xp = Number(localStorage.getItem("vd_xp") || 0);
     let known = Number(localStorage.getItem("vd_known") || 0);
-    let streak = 0;
+    let streak = Number(localStorage.getItem("vd_streak") || 0);
 
     function updateStatsUI() {
       document.getElementById("xpDisplay").textContent = xp;
       document.getElementById("knownDisplay").textContent = known;
       document.getElementById("streakDisplay").textContent = streak;
+      localStorage.setItem("vd_xp", xp);
+      localStorage.setItem("vd_known", known);
+      localStorage.setItem("vd_streak", streak);
     }
     updateStatsUI();
 
@@ -1488,6 +1493,7 @@
         beep(200, 0.25, "sawtooth");
         btn.classList.add("wrong");
         streak = 0; hearts--;
+        updateStatsUI();
         document.getElementById("heartsDisplay").textContent = hearts;
         document.getElementById("soloFeedback").innerHTML = `<span class="text-rose-400">Səhv! Doğru: ${currentWord.az}</span>`;
       }
@@ -1546,6 +1552,8 @@
           row.querySelector("button").onclick = () => attemptJoinRoom(code, d);
           list.appendChild(row);
         });
+      }, (err) => {
+        document.getElementById("vsRoomsList").innerHTML = `<p class="text-xs text-rose-400 text-center py-4">Real-time xəta: Firestore qaydalarını yoxlayın (${err.code || 'icazə yoxdur'}).</p>`;
       });
     } catch (e) {}
 
