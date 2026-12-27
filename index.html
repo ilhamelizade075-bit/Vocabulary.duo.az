@@ -3,1716 +3,1103 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>WordGame — 5, 6 və 7-ci sinif lüğət oyunu</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+  <title>WordGame — VocabDuo AZ (G5–G7)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
   <style>
-    * { box-sizing: border-box; font-family: 'Inter', system-ui, -apple-system, sans-serif; }
-
+    :root {
+      --bg: #0f172a;
+      --bg2: #111827;
+      --card: #1e293b;
+      --card-hover: #273549;
+      --border: rgba(255,255,255,0.09);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --green: #58cc02;
+      --green-dark: #46a302;
+      --gold: #f59e0b;
+      --pink: #e11d48;
+      --blue: #38bdf8;
+      --red: #ef4444;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', sans-serif; }
     body {
+      background: radial-gradient(circle at top, #172554 0%, var(--bg) 55%, #090e1a 100%);
+      color: var(--text);
       min-height: 100vh;
-      color: #f8fafc;
-      background-color: #0f172a;
-      background-image:
-        radial-gradient(circle at 18% 0%, rgba(30, 58, 138, 0.35), transparent 42%),
-        radial-gradient(circle at 82% 8%, rgba(88, 28, 135, 0.22), transparent 40%),
-        linear-gradient(180deg, rgba(15, 23, 42, 0.90), rgba(11, 15, 25, 0.96)),
-        url('bg.png');
-      background-size: cover;
-      background-position: center;
-      background-attachment: fixed;
-      background-repeat: no-repeat;
+      padding-bottom: 60px;
     }
+    button { cursor: pointer; border: none; outline: none; font-family: inherit; transition: all .15s ease; }
+    button:active { transform: scale(0.97); }
+    .hidden { display: none !important; }
 
-    .glass {
-      background: rgba(17, 24, 39, 0.72);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      box-shadow: 0 14px 38px rgba(0, 0, 0, 0.42);
+    /* HEADER */
+    header {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 18px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
     }
-
-    .card-lb {
-      background: linear-gradient(135deg, rgba(66, 51, 20, 0.88), rgba(45, 34, 18, 0.85));
-      border: 1.5px solid rgba(217, 155, 38, 0.45);
-      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
-      transition: transform 0.14s ease, border-color 0.14s ease;
+    .brand { display: flex; align-items: center; gap: 12px; cursor: pointer; }
+    .brand-icon {
+      width: 46px; height: 46px; border-radius: 14px;
+      background: linear-gradient(135deg, #6ee72b, var(--green-dark));
+      display: grid; place-items: center; font-size: 22px;
+      box-shadow: 0 4px 0 #357d01;
     }
-    .card-lb:hover { transform: translateY(-2px); border-color: #facc15; }
+    .brand-title { font-weight: 900; font-size: 20px; line-height: 1.1; }
+    .brand-sub { font-size: 12px; color: var(--muted); }
 
-    .card-vs {
-      background: linear-gradient(135deg, rgba(76, 17, 48, 0.90), rgba(48, 16, 36, 0.88));
-      border: 1.5px solid rgba(244, 63, 94, 0.45);
-      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
-      transition: transform 0.14s ease, border-color 0.14s ease;
-    }
-    .card-vs:hover { transform: translateY(-2px); border-color: #fb7185; }
-
-    .banner-all {
-      background: linear-gradient(90deg, #52b800 0%, #65d300 50%, #58cc02 100%);
-      box-shadow: 0 6px 0 #3f8f00, 0 0 34px rgba(88, 204, 2, 0.28);
-      transition: transform 0.1s ease, box-shadow 0.1s ease;
-    }
-    .banner-all:hover { filter: brightness(1.04); }
-    .banner-all:active { transform: translateY(3px); box-shadow: 0 3px 0 #3f8f00; }
-
-    .unit-card-new {
-      background: rgba(20, 29, 46, 0.88);
-      border: 1px solid rgba(255, 255, 255, 0.09);
-      transition: transform 0.14s ease, border-color 0.14s ease, background 0.14s ease;
-    }
-    .unit-card-new:hover {
-      transform: translateY(-2px);
-      border-color: rgba(88, 204, 2, 0.55);
-      background: rgba(27, 39, 62, 0.92);
-    }
-
-    .duo-btn { transition: transform 0.08s ease, filter 0.15s ease; }
-    .duo-btn:active { transform: scale(0.96); }
-    .btn-dark { background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.12); color: #f8fafc; }
-    .btn-dark:hover { background: rgba(255,255,255,0.14); }
-    .btn-green { background: #58cc02; color: #052e16; box-shadow: 0 4px 0 #3f8f00; }
-    .btn-green:hover { filter: brightness(1.05); }
-    .btn-yellow { background: #facc15; color: #0f172a; box-shadow: 0 4px 0 #ca8a04; }
-    .btn-red { background: #ef4444; color: #fff; box-shadow: 0 4px 0 #b91c1c; }
-
-    .opt-btn {
-      padding: 14px 16px;
-      border-radius: 16px;
-      border: 2px solid rgba(255,255,255,0.12);
-      background: rgba(255,255,255,0.06);
-      color: #f8fafc;
+    .header-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .stat-chip {
+      background: rgba(30,41,59,.9);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 7px 14px;
+      font-size: 14px;
       font-weight: 700;
-      font-size: 0.98rem;
-      cursor: pointer;
-      transition: all 0.15s ease;
+      display: flex; align-items: center; gap: 6px;
     }
-    .opt-btn:hover:not(:disabled) { border-color: #facc15; background: rgba(250,204,21,0.12); }
-    .opt-btn.correct { background: rgba(34,197,94,0.22); border-color: #22c55e; color: #bbf7d0; }
-    .opt-btn.wrong { background: rgba(239,68,68,0.22); border-color: #ef4444; color: #fecaca; }
+    .google-btn {
+      background: #fff; color: #111827;
+      padding: 9px 16px; border-radius: 999px;
+      font-weight: 700; font-size: 13px;
+      display: flex; align-items: center; gap: 8px;
+      box-shadow: 0 4px 12px rgba(0,0,0,.25);
+    }
+    .google-btn:hover { background: #f1f5f9; }
+    .user-chip {
+      background: rgba(30,41,59,.95);
+      border: 1px solid rgba(88,204,2,.45);
+      border-radius: 999px;
+      padding: 5px 12px 5px 6px;
+      display: flex; align-items: center; gap: 8px;
+      font-size: 13px; font-weight: 700;
+    }
+    .user-chip img { width: 28px; height: 28px; border-radius: 50%; object-fit: cover; }
+    .logout-btn {
+      background: rgba(239,68,68,.18); color: #fca5a5;
+      border-radius: 999px; padding: 4px 10px; font-size: 11px; font-weight: 700;
+    }
 
+    /* MAIN CONTAINER */
+    .container { max-width: 1120px; margin: 0 auto; padding: 10px 20px; }
+
+    /* HERO */
+    .hero { text-align: center; padding: 16px 0 26px; }
+    .hero-badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: rgba(56,189,248,.12);
+      border: 1px solid rgba(56,189,248,.3);
+      color: #7dd3fc; font-size: 11px; font-weight: 800;
+      letter-spacing: .06em; padding: 6px 14px; border-radius: 999px;
+      margin-bottom: 14px;
+    }
+    .hero h1 { font-size: clamp(28px, 5vw, 44px); font-weight: 900; margin-bottom: 10px; }
+    .hero p { color: var(--muted); font-size: 15px; max-width: 680px; margin: 0 auto; }
+
+    /* MODE CARDS */
+    .mode-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 16px; margin-bottom: 18px;
+    }
+    .mode-card {
+      border-radius: 20px; padding: 20px 22px;
+      display: flex; align-items: center; justify-content: space-between;
+      border: 1px solid var(--border); cursor: pointer;
+      transition: transform .15s ease, box-shadow .15s ease;
+    }
+    .mode-card:hover { transform: translateY(-2px); }
+    .mode-card.lb {
+      background: linear-gradient(135deg, #2b2113, #1f1a16);
+      border-color: rgba(245,158,11,.4);
+    }
+    .mode-card.vs {
+      background: linear-gradient(135deg, #3b1322, #231426);
+      border-color: rgba(225,29,72,.45);
+    }
+    .mode-left { display: flex; align-items: center; gap: 14px; }
+    .mode-icon {
+      width: 48px; height: 48px; border-radius: 14px;
+      display: grid; place-items: center; font-size: 24px;
+    }
+    .mode-card.lb .mode-icon { background: rgba(245,158,11,.18); }
+    .mode-card.vs .mode-icon { background: rgba(225,29,72,.22); }
+    .mode-title { font-size: 18px; font-weight: 800; margin-bottom: 3px; }
+    .mode-desc { font-size: 13px; color: var(--muted); }
+    .pill {
+      padding: 5px 11px; border-radius: 999px; font-size: 11px; font-weight: 800;
+    }
+    .pill.gold { background: rgba(245,158,11,.2); color: #fcd34d; }
+    .pill.pink { background: rgba(225,29,72,.25); color: #fda4af; }
+
+    /* ALL WORDS BANNER */
+    .all-banner {
+      background: linear-gradient(90deg, #58cc02, #46a302);
+      border-radius: 22px; padding: 22px 26px;
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 16px; cursor: pointer; margin-bottom: 30px;
+      box-shadow: 0 6px 0 #357d01;
+    }
+    .all-banner:hover { filter: brightness(1.04); }
+    .all-left { display: flex; align-items: center; gap: 16px; }
+    .all-icon {
+      width: 50px; height: 50px; border-radius: 14px;
+      background: rgba(255,255,255,.22);
+      display: grid; place-items: center; font-size: 26px;
+    }
+    .all-title { font-size: 21px; font-weight: 900; color: #fff; }
+    .all-sub { font-size: 13px; color: rgba(255,255,255,.88); }
+    .start-pill {
+      background: rgba(255,255,255,.22); color: #fff;
+      font-weight: 800; font-size: 14px; padding: 10px 20px; border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    /* UNIT SECTIONS */
+    .grade-header {
+      display: flex; align-items: center; gap: 10px;
+      margin: 26px 0 14px;
+    }
+    .grade-tag {
+      background: rgba(99,102,241,.22); color: #a5b4fc;
+      border: 1px solid rgba(99,102,241,.4);
+      padding: 4px 10px; border-radius: 8px;
+      font-size: 11px; font-weight: 800; letter-spacing: .04em;
+    }
+    .grade-title { font-size: 18px; font-weight: 800; }
+    .unit-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(235px, 1fr));
+      gap: 14px;
+    }
+    .unit-card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 18px; padding: 18px; cursor: pointer;
+      display: flex; flex-direction: column; gap: 10px;
+      transition: transform .15s ease, border-color .15s ease, background .15s ease;
+    }
+    .unit-card:hover { transform: translateY(-2px); background: var(--card-hover); border-color: rgba(88,204,2,.45); }
+    .unit-top { display: flex; align-items: center; justify-content: space-between; }
+    .unit-emoji { font-size: 28px; }
+    .unit-count {
+      background: rgba(255,255,255,.07); color: var(--muted);
+      padding: 4px 9px; border-radius: 999px; font-size: 11px; font-weight: 700;
+    }
+    .unit-meta { font-size: 11px; font-weight: 800; color: #4ade80; letter-spacing: .04em; }
+    .unit-name { font-size: 16px; font-weight: 800; line-height: 1.25; }
+
+    /* PANEL / QUIZ / LB / VS */
+    .panel {
+      background: rgba(30,41,59,.92);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 26px;
+      max-width: 780px;
+      margin: 0 auto;
+    }
+    .panel-top {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 20px; gap: 10px; flex-wrap: wrap;
+    }
+    .back-btn {
+      background: rgba(255,255,255,.08); color: #fff;
+      padding: 8px 14px; border-radius: 10px; font-size: 13px; font-weight: 700;
+    }
+    .back-btn:hover { background: rgba(255,255,255,.15); }
+    .progress-bar {
+      height: 10px; background: rgba(255,255,255,.08);
+      border-radius: 999px; overflow: hidden; margin-bottom: 22px;
+    }
+    .progress-fill { height: 100%; background: var(--green); width: 0%; transition: width .25s ease; }
+
+    .word-box {
+      text-align: center; padding: 26px 16px;
+      background: rgba(15,23,42,.65);
+      border: 1px solid var(--border);
+      border-radius: 20px; margin-bottom: 20px;
+    }
+    .word-en { font-size: clamp(30px, 6vw, 44px); font-weight: 900; margin-bottom: 6px; }
+    .word-ipa { color: #7dd3fc; font-size: 15px; margin-bottom: 14px; }
+    .speak-btn {
+      background: rgba(56,189,248,.16); color: #7dd3fc;
+      border: 1px solid rgba(56,189,248,.35);
+      padding: 8px 16px; border-radius: 999px; font-weight: 700; font-size: 13px;
+    }
+    .options-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px;
+    }
+    .opt-btn {
+      background: rgba(15,23,42,.75); color: #fff;
+      border: 2px solid var(--border); border-radius: 14px;
+      padding: 16px; font-size: 15px; font-weight: 700; text-align: center;
+    }
+    .opt-btn:hover:not(:disabled) { border-color: #38bdf8; }
+    .opt-btn.correct { background: rgba(88,204,2,.2); border-color: var(--green); color: #86efac; }
+    .opt-btn.wrong { background: rgba(239,68,68,.2); border-color: var(--red); color: #fca5a5; }
+    .next-btn {
+      margin-top: 18px; width: 100%; padding: 14px;
+      border-radius: 14px; background: var(--green); color: #fff;
+      font-weight: 800; font-size: 15px; box-shadow: 0 4px 0 var(--green-dark);
+    }
+
+    /* LEADERBOARD */
+    .lb-row {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 12px 16px; border-radius: 14px;
+      background: rgba(15,23,42,.65); border: 1px solid var(--border);
+      margin-bottom: 10px; gap: 10px;
+    }
+    .lb-left { display: flex; align-items: center; gap: 12px; }
+    .lb-rank { font-weight: 900; font-size: 16px; width: 28px; color: #fcd34d; }
+    .lb-score { font-weight: 800; color: #4ade80; font-size: 15px; }
+
+    /* VS ARENA */
+    .vs-input {
+      background: rgba(15,23,42,.85); color: #fff;
+      border: 1px solid var(--border); border-radius: 12px;
+      padding: 11px 14px; font-size: 14px; width: 100%;
+    }
+    .vs-row { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+    .vs-btn {
+      padding: 11px 18px; border-radius: 12px;
+      font-weight: 800; font-size: 14px; color: #fff;
+      background: var(--pink);
+    }
+    .vs-btn.green { background: var(--green); color: #052e16; }
+    .room-item {
+      display: flex; align-items: center; justify-content: space-between;
+      background: rgba(15,23,42,.7); border: 1px solid var(--border);
+      border-radius: 14px; padding: 12px 14px; margin-bottom: 8px; gap: 10px;
+    }
     .buzzer-btn {
-      width: 190px;
-      height: 190px;
-      border-radius: 50%;
-      border: 6px solid #fca5a5;
-      background: radial-gradient(circle at 35% 30%, #ff5a5a, #dc2626 65%, #7f1d1d);
-      color: #fff;
-      font-size: 1.35rem;
-      font-weight: 900;
-      cursor: pointer;
-      box-shadow: 0 10px 0 #7f1d1d, 0 0 36px rgba(239,68,68,0.65);
-      transition: transform 0.08s, box-shadow 0.08s;
-      animation: pulse 1.6s infinite;
+      width: 170px; height: 170px; border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #ff6b6b, #dc2626 70%, #991b1b);
+      color: #fff; font-size: 20px; font-weight: 900;
+      margin: 18px auto; display: grid; place-items: center;
+      box-shadow: 0 10px 0 #7f1d1d, 0 0 35px rgba(220,38,38,.55);
+      border: 4px solid rgba(255,255,255,.25);
     }
-    .buzzer-btn:active { transform: translateY(6px); box-shadow: 0 4px 0 #7f1d1d, 0 0 22px rgba(239,68,68,0.85); }
-    .buzzer-btn:disabled { animation: none; background: #334155; border-color: #475569; box-shadow: none; cursor: not-allowed; }
-    @keyframes pulse {
-      0%, 100% { box-shadow: 0 10px 0 #7f1d1d, 0 0 26px rgba(239,68,68,0.55); }
-      50% { box-shadow: 0 10px 0 #7f1d1d, 0 0 54px rgba(239,68,68,0.95); }
+    .buzzer-btn:disabled { opacity: .45; filter: grayscale(0.7); box-shadow: none; cursor: not-allowed; }
+    .score-board {
+      display: grid; grid-template-columns: 1fr auto 1fr; align-items: center;
+      gap: 10px; text-align: center; margin-bottom: 16px;
+      background: rgba(15,23,42,.7); border-radius: 16px; padding: 14px;
     }
+    .timer-pill {
+      background: rgba(245,158,11,.2); color: #fcd34d;
+      padding: 6px 14px; border-radius: 999px; font-weight: 900; font-size: 16px;
+    }
+
+    /* MODAL */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(0,0,0,.7);
+      display: grid; place-items: center; z-index: 999; padding: 20px;
+    }
+    .modal {
+      background: #1e293b; border: 1px solid var(--border);
+      border-radius: 20px; padding: 22px; width: 100%; max-width: 360px;
+    }
+    .modal h3 { margin-bottom: 10px; }
+
+    /* TOAST */
+    .toast {
+      position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+      background: #0f172a; color: #fff; border: 1px solid rgba(255,255,255,.2);
+      padding: 12px 20px; border-radius: 12px; font-size: 13px; font-weight: 700;
+      z-index: 1000; box-shadow: 0 10px 30px rgba(0,0,0,.5); max-width: 92vw; text-align: center;
+    }
+    .toast.err { border-color: #ef4444; color: #fca5a5; }
+    .toast.ok { border-color: #58cc02; color: #86efac; }
   </style>
 </head>
-<body class="p-3 sm:p-5 flex flex-col items-center">
+<body>
 
-  <!-- Toast Container -->
-  <div id="toastBox" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 flex flex-col gap-2 pointer-events-none w-[92%] max-w-md items-center"></div>
-
-  <!-- Password Modal for Locked VS Rooms -->
-  <div id="pwModal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="glass rounded-3xl p-6 w-full max-w-sm text-center">
-      <div class="text-3xl mb-2">🔒</div>
-      <h3 class="text-lg font-black text-white">Şifrəli Otaq</h3>
-      <p class="text-xs text-slate-300 mt-1">Otaq: <strong id="pwModalRoom" class="text-amber-400">----</strong></p>
-      <input id="pwModalInput" type="password" placeholder="Şifrəni yazın" class="mt-4 w-full bg-slate-900/90 border border-white/15 rounded-xl px-4 py-3 text-center font-bold text-white outline-none focus:border-amber-400" />
-      <p id="pwModalErr" class="text-xs text-rose-400 font-bold mt-2 min-h-[16px]"></p>
-      <div class="flex gap-2 mt-3">
-        <button id="pwModalCancel" class="duo-btn btn-dark flex-1 py-2.5 rounded-xl text-sm font-bold">Ləğv et</button>
-        <button id="pwModalConfirm" class="duo-btn btn-green flex-1 py-2.5 rounded-xl text-sm font-black">Daxil ol</button>
-      </div>
+<header>
+  <div class="brand" id="homeLogo">
+    <div class="brand-icon">📖</div>
+    <div>
+      <div class="brand-title">WordGame</div>
+      <div class="brand-sub">5, 6 və 7-ci sinif lüğət oyunu</div>
     </div>
   </div>
+  <div class="header-right">
+    <div class="stat-chip" title="Ardıcıl gün/seriya">🔥 <span id="streakVal">0</span></div>
+    <div class="stat-chip" title="XP Xalı">⚡ <span id="xpVal">0</span></div>
+    <div class="stat-chip" title="Öyrənilən sözlər">✅ <span id="knownVal">0</span></div>
+    <button class="google-btn" id="loginBtn"><span>G</span> Google (Gmail) ilə daxil ol</button>
+    <div class="user-chip hidden" id="userChip">
+      <img id="userAvatar" src="" alt="" />
+      <span id="userName">İstifadəçi</span>
+      <button class="logout-btn" id="logoutBtn">Çıx</button>
+    </div>
+  </div>
+</header>
 
-  <!-- TOP NAVBAR (WordGame style) -->
-  <header class="w-full max-w-6xl glass rounded-2xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-3 mb-6">
-    <div id="brandHomeBtn" class="flex items-center gap-3 cursor-pointer">
-      <div class="w-10 h-10 rounded-xl bg-[#58cc02] text-white font-black text-xl flex items-center justify-center shadow-[0_0_20px_rgba(88,204,2,0.5)]">📖</div>
-      <div>
-        <h1 class="text-base sm:text-lg font-black tracking-tight leading-none text-white">WordGame</h1>
-        <p class="text-[11px] text-slate-400 font-semibold mt-0.5">5, 6 və 7-ci sinif lüğət oyunu</p>
+<main class="container">
+  <!-- HOME VIEW -->
+  <section id="homeView">
+    <div class="hero">
+      <div class="hero-badge">📚 GAME CHANGER & SHAPE IT • 5, 6 VƏ 7-Cİ SİNİF</div>
+      <h1>İngilis sözlərini əylənərək öyrən!</h1>
+      <p>Bölmə seçin, <strong>Canlı Lövhədə</strong> yarışın və ya <strong>VS Arenada</strong> qırmızı düyməyə birinci basın!</p>
+    </div>
+
+    <div class="mode-grid">
+      <div class="mode-card lb" id="openLbBtn">
+        <div class="mode-left">
+          <div class="mode-icon">🏅</div>
+          <div>
+            <div class="mode-title">Canlı Lövhə</div>
+            <div class="mode-desc">Ən çox söz bilən oyunçular (Real-time)</div>
+          </div>
+        </div>
+        <span class="pill gold">CANLI</span>
+      </div>
+
+      <div class="mode-card vs" id="openVsBtn">
+        <div class="mode-left">
+          <div class="mode-icon">🔴</div>
+          <div>
+            <div class="mode-title">VS Yarış (1v1)</div>
+            <div class="mode-desc">Qırmızı düymə + şifrəli/açıq otaqlar!</div>
+          </div>
+        </div>
+        <span class="pill pink">1V1</span>
       </div>
     </div>
 
-    <div class="flex items-center gap-2 flex-wrap">
-      <button id="muteBtn" class="duo-btn bg-white/5 hover:bg-white/10 border border-white/10 w-9 h-9 rounded-xl flex items-center justify-center text-base" title="Səsi aç/bağla">🔊</button>
-      <div class="flex items-center gap-1.5 bg-amber-950/60 border border-amber-500/30 text-amber-300 px-3 py-1.5 rounded-xl text-xs font-black">🔥 <span id="streakDisplay">0</span></div>
-      <div class="flex items-center gap-1.5 bg-sky-950/60 border border-sky-500/30 text-sky-300 px-3 py-1.5 rounded-xl text-xs font-black">⚡ <span id="xpDisplay">0</span></div>
-      <div class="flex items-center gap-1.5 bg-rose-950/60 border border-rose-500/30 text-rose-300 px-3 py-1.5 rounded-xl text-xs font-black">❤️ <span id="knownDisplay">0</span></div>
-
-      <button id="loginBtn" class="duo-btn bg-white hover:bg-slate-100 text-slate-900 px-4 py-2 rounded-xl font-extrabold text-xs sm:text-sm flex items-center gap-2 shadow">
-        <span class="font-black text-[#4285F4]">G</span> Google (Gmail) ilə daxil ol
-      </button>
-      <div id="userInfo" class="hidden flex items-center gap-2 bg-white/10 border border-white/15 rounded-full pl-1 pr-2 py-1">
-        <img id="userAvatar" src="https://placehold.co/64x64/18181b/facc15?text=U" alt="Profil şəkli" class="w-7 h-7 rounded-full object-cover border border-emerald-400/50" />
-        <span id="userName" class="text-xs font-bold max-w-[110px] truncate">Oyunçu</span>
-        <button id="logoutBtn" class="bg-white/10 hover:bg-red-500/30 text-white text-[11px] font-bold px-2.5 py-1 rounded-full transition">Çıxış</button>
-      </div>
-    </div>
-  </header>
-
-  <div class="w-full max-w-5xl flex flex-col gap-5">
-    <!-- Hidden tab nav for compatibility -->
-    <nav class="hidden">
-      <button class="tab-btn active" data-tab="solo">Tək Oyun</button>
-      <button class="tab-btn" data-tab="vs">VS Yarış</button>
-      <button class="tab-btn" data-tab="lb">Canlı Lövhə</button>
-    </nav>
-
-    <!-- TAB 1: SOLO HOME & QUIZ -->
-    <section id="tab-solo">
-      <div id="soloHome">
-        <!-- Hero -->
-        <div class="text-center mb-6">
-          <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-emerald-950/70 border border-emerald-500/35 text-emerald-300 text-[11px] font-extrabold uppercase tracking-wider mb-3">
-            📚 GAME CHANGER & SHAPE IT • 5, 6 VƏ 7-Cİ SİNİF
-          </div>
-          <h2 class="text-3xl sm:text-5xl font-black text-white tracking-tight">İngilis sözlərini əylənərək öyrən!</h2>
-          <p class="text-slate-300 text-xs sm:text-sm mt-2.5">
-            Bölmə seçin, <strong class="text-amber-400">Canlı Lövhə</strong>də yarışın və ya <strong class="text-rose-400">VS Arena</strong>da qırmızı düyməyə birinci basın!
-          </p>
-        </div>
-
-        <!-- Feature Cards -->
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5 mb-4">
-          <button id="openLbCardBtn" class="card-lb rounded-2xl p-4 sm:p-5 flex items-center justify-between gap-3 text-left">
-            <div class="flex items-center gap-3.5 min-w-0">
-              <div class="w-12 h-12 rounded-2xl bg-amber-500/20 border border-amber-400/30 flex items-center justify-center text-2xl shrink-0">🏅</div>
-              <div class="min-w-0">
-                <div class="font-black text-base sm:text-lg text-white">Canlı Lövhə</div>
-                <div class="text-xs text-amber-200/80 font-semibold truncate">Ən çox söz bilən oyunçular (Real-time)</div>
-              </div>
-            </div>
-            <span class="bg-amber-500/25 border border-amber-400/40 text-amber-300 text-[10px] font-black px-3 py-1 rounded-full shrink-0">CANLI</span>
-          </button>
-
-          <button id="openVsCardBtn" class="card-vs rounded-2xl p-4 sm:p-5 flex items-center justify-between gap-3 text-left">
-            <div class="flex items-center gap-3.5 min-w-0">
-              <div class="w-12 h-12 rounded-2xl bg-rose-500/20 border border-rose-400/30 flex items-center justify-center text-2xl shrink-0">🔴</div>
-              <div class="min-w-0">
-                <div class="font-black text-base sm:text-lg text-white">VS Yarış (1v1)</div>
-                <div class="text-xs text-rose-200/80 font-semibold truncate">Qırmızı düymə + 15 san taymerli duel!</div>
-              </div>
-            </div>
-            <span class="bg-rose-500 text-white text-[10px] font-black px-3 py-1 rounded-full shrink-0">1V1</span>
-          </button>
-        </div>
-
-        <!-- Green All Words Banner -->
-        <button id="allWordsBtn" class="banner-all w-full rounded-2xl py-5 px-6 mb-7 flex items-center justify-between gap-3 text-left">
-          <div class="flex items-center gap-4">
-            <div class="w-12 h-12 rounded-2xl bg-white/20 flex items-center justify-center text-2xl shrink-0">🏆</div>
-            <div>
-              <div class="font-black text-lg sm:text-2xl text-white leading-tight">Hamısı (Bütün sözlər)</div>
-              <div id="allWordsSub" class="text-xs sm:text-sm font-bold text-white/90 mt-0.5">Yüklənir...</div>
-            </div>
-          </div>
-          <span class="bg-white text-[#3f8f00] font-black text-xs sm:text-sm px-4 py-2 rounded-full shrink-0 shadow">Başla →</span>
-        </button>
-
-        <!-- Grade Sections -->
-        <div id="unitGrid" class="flex flex-col gap-6"></div>
-      </div>
-
-      <!-- Solo Active Quiz -->
-      <div id="soloQuiz" class="hidden glass rounded-3xl p-4 sm:p-6 max-w-2xl mx-auto">
-        <div class="flex items-center justify-between gap-2 mb-3">
-          <span id="soloUnitTitle" class="font-black text-sm sm:text-base text-amber-300 truncate">Bölmə</span>
-          <div class="flex items-center gap-3">
-            <span class="font-black text-rose-400">❤️ <span id="heartsDisplay">5</span></span>
-            <button id="exitSoloBtn" class="duo-btn btn-dark px-3 py-1.5 rounded-xl text-xs font-bold">Çıx</button>
-          </div>
-        </div>
-        <div class="w-full h-3 bg-white/10 rounded-full overflow-hidden mb-5">
-          <div id="soloProgress" class="h-full bg-[#58cc02] transition-all duration-300" style="width:0%"></div>
-        </div>
-        <div class="text-center py-2">
-          <div id="soloWord" class="text-3xl sm:text-4xl font-black text-white mb-1">word</div>
-          <div id="soloIpa" class="text-sky-400 font-semibold text-sm sm:text-base mb-3">[wɜːd]</div>
-          <button id="speakBtn" class="duo-btn btn-dark px-4 py-2 rounded-xl text-sm font-bold mb-4">🔊 Dinlə</button>
-          <div id="soloOptions" class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-2"></div>
-          <div id="soloFeedback" class="mt-4 font-extrabold text-sm sm:text-base min-h-[24px]"></div>
-          <button id="soloNextBtn" class="hidden duo-btn btn-green mt-4 px-8 py-3 rounded-2xl font-black text-base">Növbəti →</button>
-        </div>
-      </div>
-    </section>
-
-    <!-- TAB 2: 1v1 VS ARENA -->
-    <section id="tab-vs" class="glass rounded-3xl p-4 sm:p-6 hidden">
-      <div class="mb-4">
-        <button class="duo-btn btn-dark px-3.5 py-1.5 rounded-xl text-xs font-bold back-home-btn">← Ana səhifə</button>
-      </div>
-
-      <!-- VS Lobby -->
-      <div id="vsLobby" class="flex flex-col gap-5">
-        <div class="text-center">
-          <h2 class="text-2xl sm:text-3xl font-black text-white">⚔️ 1v1 VS Arena</h2>
-          <p class="text-xs sm:text-sm text-slate-300 mt-1">Açıq və ya şifrəli otaq yarat. Sualı bilən birinci <strong class="text-rose-400">Qırmızı Buzzer</strong> düyməsinə bassın!</p>
-        </div>
-
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <!-- Create Room -->
-          <div class="bg-white/5 border border-white/10 rounded-2xl p-4 flex flex-col gap-3">
-            <h3 class="font-black text-sm text-emerald-400">+ Yeni Otaq Yarat</h3>
-            <input id="createRoomPw" type="password" maxlength="12" placeholder="Şifrə (boş qoysan açıq otaq olacaq)" class="w-full bg-slate-900/80 border border-white/15 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-white outline-none focus:border-emerald-400" />
-            <button id="createVsBtn" class="duo-btn btn-green w-full py-3 rounded-xl font-black text-sm">Otaq Yarat</button>
-          </div>
-
-          <!-- Join by Code -->
-          <div class="bg-white/5 border border-white/10 rounded-2xl p-4 flex flex-col gap-3">
-            <h3 class="font-black text-sm text-amber-400">🔑 Kodla Otağa Qoşul</h3>
-            <input id="roomCodeInput" maxlength="4" placeholder="4 simvollu kod (məs: AB12)" class="w-full bg-slate-900/80 border border-white/15 rounded-xl px-3.5 py-2.5 text-sm font-black uppercase tracking-widest text-center text-white outline-none focus:border-amber-400" />
-            <button id="joinVsBtn" class="duo-btn btn-yellow w-full py-3 rounded-xl font-black text-sm">Qoşul</button>
-          </div>
-        </div>
-
-        <p id="vsStatus" class="text-center text-xs font-bold text-rose-400 min-h-[16px]"></p>
-
-        <!-- Open Rooms List -->
+    <div class="all-banner" id="startAllBtn">
+      <div class="all-left">
+        <div class="all-icon">🏆</div>
         <div>
-          <div class="flex items-center justify-between mb-2.5">
-            <h3 class="font-black text-sm text-white">🌍 Açıq və Gözləyən Otaqlar</h3>
-            <span class="text-[11px] text-emerald-400 font-bold">Real-time</span>
-          </div>
-          <div id="vsRoomsList" class="flex flex-col gap-2">
-            <p class="text-xs text-slate-400 text-center py-4">Yüklənir...</p>
-          </div>
+          <div class="all-title">Hamısı (Bütün sözlər)</div>
+          <div class="all-sub" id="allWordsSub">Bütün bölmələr qarışıq</div>
         </div>
       </div>
+      <div class="start-pill">Başla ›</div>
+    </div>
 
-      <!-- VS Active Game -->
+    <div id="unitsContainer"></div>
+  </section>
+
+  <!-- SOLO QUIZ VIEW -->
+  <section id="quizView" class="hidden">
+    <div class="panel">
+      <div class="panel-top">
+        <button class="back-btn" id="quizBackBtn">← Geri</button>
+        <div id="quizUnitTitle" style="font-weight:800;"></div>
+        <div id="quizProgressText" style="color:var(--muted);font-size:13px;font-weight:700;">1 / 10</div>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+      <div class="word-box">
+        <div class="word-en" id="qWord">word</div>
+        <div class="word-ipa" id="qIpa">/wɜːd/</div>
+        <button class="speak-btn" id="speakBtn">🔊 Dinlə</button>
+      </div>
+      <div class="options-grid" id="optionsGrid"></div>
+      <button class="next-btn hidden" id="nextBtn">Növbəti söz →</button>
+    </div>
+  </section>
+
+  <!-- LEADERBOARD VIEW -->
+  <section id="lbView" class="hidden">
+    <div class="panel">
+      <div class="panel-top">
+        <button class="back-btn" id="lbBackBtn">← Geri</button>
+        <div style="font-weight:900;font-size:18px;">🏅 Canlı Liderlər Lövhəsi</div>
+        <span class="pill gold">REAL-TIME</span>
+      </div>
+      <div id="lbList"><div style="color:var(--muted);text-align:center;padding:20px;">Yüklənir...</div></div>
+    </div>
+  </section>
+
+  <!-- VS ARENA VIEW -->
+  <section id="vsView" class="hidden">
+    <div class="panel">
+      <div class="panel-top">
+        <button class="back-btn" id="vsBackBtn">← Geri</button>
+        <div style="font-weight:900;font-size:18px;">🔴 VS Yarış (1v1)</div>
+        <span class="pill pink" id="vsRoomBadge">LOBBİ</span>
+      </div>
+
+      <!-- LOBBY -->
+      <div id="vsLobby">
+        <div style="background:rgba(15,23,42,.6);padding:16px;border-radius:16px;border:1px solid var(--border);margin-bottom:18px;">
+          <div style="font-weight:800;margin-bottom:10px;">➕ Yeni Otaq Yarat</div>
+          <div class="vs-row">
+            <input class="vs-input" id="roomPassInput" placeholder="Şifrə (boş qoysan 🌍 açıq otaq olacaq)" style="flex:1;" />
+            <button class="vs-btn green" id="createRoomBtn">Otaq Yarat</button>
+          </div>
+          <div style="font-weight:800;margin:14px 0 8px;">🔑 Kodla Otağa Qoşul</div>
+          <div class="vs-row">
+            <input class="vs-input" id="joinCodeInput" placeholder="4 simvollu otaq kodu (məs: A7K2)" style="flex:1;text-transform:uppercase;" />
+            <button class="vs-btn" id="joinCodeBtn">Qoşul</button>
+          </div>
+        </div>
+
+        <div style="font-weight:800;margin-bottom:10px;">🌍 Açıq və Gözləyən Otaqlar (Real-time)</div>
+        <div id="roomsList"><div style="color:var(--muted);font-size:13px;">Gözləyən otaq yoxdur...</div></div>
+      </div>
+
+      <!-- GAME ROOM -->
       <div id="vsGame" class="hidden">
-        <div class="grid grid-cols-3 items-center text-center gap-2 mb-4 bg-white/5 border border-white/10 rounded-2xl p-3">
+        <div class="score-board">
           <div>
-            <div id="p1Name" class="font-black text-xs sm:text-sm text-white truncate">Oyunçu 1</div>
-            <div id="p1Score" class="text-2xl font-black text-amber-400">0</div>
+            <div style="font-size:12px;color:var(--muted);" id="p1Name">Oyunçu 1</div>
+            <div style="font-size:26px;font-weight:900;color:#4ade80;" id="p1Score">0</div>
           </div>
-          <div class="flex flex-col items-center">
-            <span class="text-[10px] font-bold text-slate-400">Otaq: <strong id="activeRoomCode" class="text-white">----</strong></span>
-            <span id="vsTimer" class="mt-1 px-3 py-1 rounded-full bg-rose-500/20 border border-rose-500/50 text-rose-300 font-black text-sm">15s</span>
-          </div>
+          <div class="timer-pill" id="vsTimer">15s</div>
           <div>
-            <div id="p2Name" class="font-black text-xs sm:text-sm text-white truncate">Gözlənilir...</div>
-            <div id="p2Score" class="text-2xl font-black text-sky-400">0</div>
+            <div style="font-size:12px;color:var(--muted);" id="p2Name">Gözlənilir...</div>
+            <div style="font-size:26px;font-weight:900;color:#fda4af;" id="p2Score">0</div>
           </div>
         </div>
 
-        <div class="text-center py-2">
-          <div id="vsWord" class="text-3xl sm:text-4xl font-black text-white">Gözlənilir...</div>
-          <div id="vsIpa" class="text-sky-400 font-semibold text-sm mt-1"></div>
-          <div class="flex justify-center my-5">
-            <button id="buzzerBtn" class="buzzer-btn" disabled>BİLDİM!<br>BAS!</button>
-          </div>
-          <div id="vsOptions" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-3 max-w-xl mx-auto"></div>
-          <div id="vsMsg" class="mt-4 font-extrabold text-sm text-slate-200"></div>
-          <button id="leaveVsBtn" class="duo-btn btn-dark mt-5 px-5 py-2.5 rounded-xl text-xs font-bold">Otaqdan çıx</button>
+        <div id="vsWaiting" style="text-align:center;padding:24px;color:var(--muted);">
+          <div style="font-size:16px;font-weight:700;margin-bottom:6px;">Rəqibin qoşulması gözlənilir...</div>
+          <div>Otaq kodu: <strong id="displayRoomCode" style="color:#fcd34d;font-size:20px;">----</strong></div>
         </div>
-      </div>
-    </section>
 
-    <!-- TAB 3: LIVE LEADERBOARD -->
-    <section id="tab-lb" class="glass rounded-3xl p-4 sm:p-6 hidden">
-      <div class="flex items-center justify-between gap-2 mb-4">
-        <div class="flex items-center gap-3">
-          <button class="duo-btn btn-dark px-3 py-1.5 rounded-xl text-xs font-bold back-home-btn">← Geri</button>
-          <h2 class="text-xl sm:text-2xl font-black text-white">🏆 Canlı Liderlər Lövhəsi</h2>
+        <div id="vsActive" class="hidden">
+          <div class="word-box">
+            <div class="word-en" id="vsWord">word</div>
+            <div class="word-ipa" id="vsIpa">/wɜːd/</div>
+          </div>
+          <div style="text-align:center;font-weight:800;color:#fcd34d;margin-bottom:6px;" id="vsStatusText">
+            Kim birinci qırmızı düyməyə bassa, cavab verir!
+          </div>
+          <button class="buzzer-btn" id="buzzerBtn">BİLDİM!<br>BAS!</button>
+          <div class="options-grid hidden" id="vsOptions"></div>
+          <button class="next-btn hidden" id="vsNextBtn">Növbəti sual →</button>
         </div>
-        <span class="bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 text-[11px] font-extrabold px-2.5 py-1 rounded-full">Real-time</span>
+
+        <div style="text-align:center;margin-top:16px;">
+          <button class="back-btn" id="leaveRoomBtn">Otaqdan çıx</button>
+        </div>
       </div>
-      <div id="lbList" class="flex flex-col gap-2">
-        <p class="text-xs text-slate-400 text-center py-6">Yüklənir...</p>
-      </div>
-    </section>
+    </div>
+  </section>
+</main>
+
+<!-- PASSWORD MODAL -->
+<div class="modal-backdrop hidden" id="passModal">
+  <div class="modal">
+    <h3>🔒 Şifrəli Otaq</h3>
+    <p style="font-size:13px;color:var(--muted);margin-bottom:12px;">Bu otağa daxil olmaq üçün şifrəni yazın:</p>
+    <input class="vs-input" id="modalPassInput" placeholder="Otaq şifrəsi" type="password" style="margin-bottom:12px;" />
+    <div style="display:flex;gap:8px;justify-content:flex-end;">
+      <button class="back-btn" id="modalCancelBtn">Ləğv et</button>
+      <button class="vs-btn green" id="modalConfirmBtn">Daxil ol</button>
+    </div>
   </div>
+</div>
 
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged, setPersistence, browserLocalPersistence } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-    import {
-      getFirestore, doc, setDoc, getDoc, updateDoc, increment, deleteDoc,
-      collection, query, orderBy, limit, where, onSnapshot, serverTimestamp
-    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+<div class="toast hidden" id="toast"></div>
 
-    const firebaseConfig = {
-      apiKey: "AIzaSyBkLTI-vXUxJAG9Ct6tifPY60c5IiJuU3o",
-      authDomain: "vocabulary-duo-az.firebaseapp.com",
-      projectId: "vocabulary-duo-az",
-      storageBucket: "vocabulary-duo-az.firebasestorage.app",
-      messagingSenderId: "729046292385",
-      appId: "1:729046292385:web:dabff215603bfa2fa25de0",
-      measurementId: "G-2WKGGZBPS0"
-    };
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+  import {
+    getAuth, GoogleAuthProvider, signInWithPopup, signOut,
+    onAuthStateChanged, setPersistence, browserLocalPersistence
+  } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+  import {
+    getFirestore, doc, setDoc, getDoc, updateDoc, deleteDoc,
+    collection, query, orderBy, limit, onSnapshot, where
+  } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-    const app = initializeApp(firebaseConfig);
-    const auth = getAuth(app);
-    // Keep user signed in across F5 / browser restarts
-    setPersistence(auth, browserLocalPersistence).catch(() => {});
-    const db = getFirestore(app);
-    const provider = new GoogleAuthProvider();
+  // --- FIREBASE CONFIG ---
+  const firebaseConfig = {
+    apiKey: "AIzaSyBkLTI-vXUxJAG9Ct6tifPY60c5IiJuU3o",
+    authDomain: "vocabulary-duo-az.firebaseapp.com",
+    projectId: "vocabulary-duo-az",
+    storageBucket: "vocabulary-duo-az.firebasestorage.app",
+    messagingSenderId: "729046292385",
+    appId: "1:729046292385:web:dabff215603bfa2fa25de0",
+    measurementId: "G-2WKGGZBPS0"
+  };
 
-    function toast(msg, type = "info") {
-      const box = document.getElementById("toastBox");
-      const el = document.createElement("div");
-      const cls = type === "error" ? "bg-rose-600/95 border-rose-400/50" : type === "ok" ? "bg-emerald-600/95 border-emerald-400/50" : "bg-slate-800/95 border-white/15";
-      el.className = `${cls} border text-white text-xs sm:text-sm font-bold px-4 py-2.5 rounded-2xl shadow-xl`;
-      el.textContent = msg;
-      box.appendChild(el);
-      setTimeout(() => el.remove(), 3200);
-    }
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+  const db = getFirestore(app);
+  const provider = new GoogleAuthProvider();
 
-    // --- VOCABULARY DATA ---
-    const UNITS = {
-      "G5 · Unit 1: Who Am I?": [
-        { en: "favorite", ipa: "['feɪvərɪt]", az: "sevimli" },
-        { en: "thing", ipa: "[θɪŋ]", az: "şey, əşya" },
-        { en: "digital", ipa: "['dɪdʒɪt(ə)l]", az: "rəqəmsal" },
-        { en: "poster", ipa: "['pəʊstə]", az: "afişa, poster" },
-        { en: "around", ipa: "[ə'raʊnd]", az: "ətrafında" },
-        { en: "world", ipa: "[wɜːld]", az: "dünya" },
-        { en: "personal", ipa: "['pɜːs(ə)n(ə)l]", az: "şəxsi" },
-        { en: "important", ipa: "[ɪm'pɔːt(ə)nt]", az: "vacib" },
-        { en: "vocabulary", ipa: "[və'kæbjʊlərɪ]", az: "söz ehtiyatı" },
-        { en: "cell phone", ipa: "[sel fəʊn]", az: "mobil telefon" },
-        { en: "bike", ipa: "[baɪk]", az: "velosiped" },
-        { en: "home", ipa: "[həʊm]", az: "ev" },
-        { en: "activity", ipa: "[æk'tɪvɪtɪ]", az: "fəaliyyət" },
-        { en: "music", ipa: "['mjuːzɪk]", az: "musiqi" },
-        { en: "clothes", ipa: "[kləʊðz]", az: "geyim, paltar" },
-        { en: "jeans", ipa: "[dʒiːnz]", az: "cins (şalvar)" },
-        { en: "school", ipa: "[skuːl]", az: "məktəb" },
-        { en: "uniform", ipa: "['juːnɪfɔːm]", az: "uniforma" },
-        { en: "sports", ipa: "[spɔːts]", az: "idman" },
-        { en: "event", ipa: "[ɪ'vent]", az: "hadisə" },
-        { en: "name", ipa: "[neɪm]", az: "ad" },
-        { en: "... years old", ipa: "['jɪəz əʊld]", az: "... yaşı var" },
-        { en: "club", ipa: "[klʌb]", az: "klub" },
-        { en: "grade", ipa: "[ɡreɪd]", az: "sinif; qiymət" },
-        { en: "registration", ipa: "[ˌredʒɪ'streɪʃ(ə)n]", az: "qeydiyyat" },
-        { en: "first name", ipa: "[fɜːst neɪm]", az: "ad" },
-        { en: "last name", ipa: "[lɑːst neɪm]", az: "soyad" },
-        { en: "age", ipa: "[eɪdʒ]", az: "yaş" },
-        { en: "address", ipa: "[ə'dres]", az: "ünvan" },
-        { en: "street", ipa: "[striːt]", az: "küçə" },
-        { en: "phone number", ipa: "[fəʊn 'nʌmbə]", az: "telefon nömrəsi" },
-        { en: "how old", ipa: "[haʊ əʊld]", az: "neçə yaş" },
-        { en: "join", ipa: "[dʒɔɪn]", az: "qoşulmaq" },
-        { en: "teen", ipa: "[tiːn]", az: "yeniyetmə" },
-        { en: "make friends", ipa: "[meɪk frendz]", az: "dostlaşmaq" },
-        { en: "different", ipa: "['dɪf(ə)r(ə)nt]", az: "müxtəlif" },
-        { en: "culture", ipa: "['kʌltʃə]", az: "mədəniyyət" },
-        { en: "bilingual", ipa: "[ˌbaɪ'lɪŋɡwəl]", az: "ikidilli" },
-        { en: "expression", ipa: "[ɪks'preʃn]", az: "ifadə" },
-        { en: "competition", ipa: "[ˌkɒmpɪ'tɪʃ(ə)n]", az: "müsabiqə, yarış" },
-        { en: "conversation", ipa: "[ˌkɒnvə'seɪʃn]", az: "söhbət, danışıq" },
-        { en: "presentation", ipa: "[ˌprez(ə)n'teɪʃ(ə)n]", az: "təqdimat" }
-      ],
-      "G5 · Unit 2: English Everywhere": [
-        { en: "everywhere", ipa: "['evrɪweə]", az: "hər yerdə" },
-        { en: "nationality", ipa: "[ˌnæʃə'nælətɪ]", az: "milliyyət" },
-        { en: "communicate", ipa: "[kə'mjuːnɪkeɪt]", az: "əlaqə saxlamaq" },
-        { en: "pen pal", ipa: "['penpæl]", az: "qələm dostu" },
-        { en: "United States (US)", ipa: "[jʊˌnaɪtɪd 'steɪts]", az: "Birləşmiş Ştatlar" },
-        { en: "American", ipa: "[ə'merɪk(ə)n]", az: "amerikalı" },
-        { en: "France", ipa: "[frɑːns]", az: "Fransa" },
-        { en: "French", ipa: "[frentʃ]", az: "fransız; fransız dili" },
-        { en: "Spain", ipa: "[speɪn]", az: "İspaniya" },
-        { en: "Spanish", ipa: "['spænɪʃ]", az: "ispan; ispan dili" },
-        { en: "Russia", ipa: "['rʌʃə]", az: "Rusiya" },
-        { en: "Russian", ipa: "['rʌʃ(ə)n]", az: "rus; rus dili" },
-        { en: "Mexico", ipa: "['meksɪkəʊ]", az: "Meksika" },
-        { en: "Mexican", ipa: "['meksɪkən]", az: "meksikalı" },
-        { en: "Brazil", ipa: "[brə'zɪl]", az: "Braziliya" },
-        { en: "Brazilian", ipa: "[brə'zɪlɪən]", az: "braziliyalı" },
-        { en: "United Kingdom (UK)", ipa: "[jʊˌnaɪtɪd 'kɪŋdəm]", az: "Birləşmiş Krallıq" },
-        { en: "British", ipa: "['brɪtɪʃ]", az: "britaniyalı" },
-        { en: "South Africa", ipa: "[ˌsaʊθ 'æfrɪkə]", az: "Cənubi Afrika" },
-        { en: "South African", ipa: "[ˌsaʊθ 'æfrɪk(ə)n]", az: "Cənubi Afrikalı" },
-        { en: "Japan", ipa: "[dʒə'pæn]", az: "Yaponiya" },
-        { en: "Japanese", ipa: "[ˌdʒæpə'niːz]", az: "yapon; yapon dili" },
-        { en: "flag", ipa: "[flæɡ]", az: "bayraq" },
-        { en: "capital", ipa: "['kæpɪt(ə)l]", az: "paytaxt; böyük" },
-        { en: "capital letter", ipa: "[ˌkæpɪt(ə)l 'letə]", az: "baş hərf, böyük hərf" },
-        { en: "guess", ipa: "[ɡes]", az: "təxmin etmək" },
-        { en: "official", ipa: "[ə'fɪʃ(ə)l]", az: "rəsmi" },
-        { en: "represent", ipa: "[ˌreprɪ'zent]", az: "təmsil etmək" },
-        { en: "parenthesis", ipa: "[pə'renθəsɪs]", az: "mötərizə" },
-        { en: "interview", ipa: "['ɪntəvjuː]", az: "müsahibə aparmaq; müsahibə" },
-        { en: "ketchup", ipa: "['ketʃəp]", az: "ketçup" },
-        { en: "chocolate", ipa: "['tʃɒk(ə)lət]", az: "şokolad" },
-        { en: "pizza", ipa: "['piːtsə]", az: "pizza" },
-        { en: "hamburger", ipa: "['hæmbɜːɡə(r)]", az: "hamburger" },
-        { en: "restaurant", ipa: "['rest(ə)rɒnt]", az: "restoran" },
-        { en: "hotel", ipa: "[həʊ'tel]", az: "otel" },
-        { en: "taxi", ipa: "['tæksɪ]", az: "taksi" },
-        { en: "portuguese", ipa: "[ˌpɔːtʃʊ'ɡiːz]", az: "portuqal dili" },
-        { en: "compare", ipa: "[kəm'peə]", az: "müqayisə etmək" },
-        { en: "population", ipa: "[ˌpɒpjʊ'leɪʃ(ə)n]", az: "əhali" },
-        { en: "native", ipa: "['neɪtɪv]", az: "yerli, doğma" },
-        { en: "native speaker", ipa: "[ˌneɪtɪv 'spiːkə]", az: "ana dilinin daşıyıcısı" },
-        { en: "native language", ipa: "[ˌneɪtɪv 'læŋɡwɪdʒ]", az: "ana dili" },
-        { en: "introduce", ipa: "[ˌɪntrə'djuːs]", az: "təqdim etmək" }
-      ],
-      "G5 · Unit 3: Where's Home?": [
-        { en: "furniture", ipa: "['fɜːnɪtʃə]", az: "mebel" },
-        { en: "town", ipa: "[taʊn]", az: "şəhər (balaca)" },
-        { en: "city", ipa: "['sɪtɪ]", az: "şəhər (böyük)" },
-        { en: "countryside", ipa: "['kʌntrɪsaɪd]", az: "kənd yeri" },
-        { en: "bed", ipa: "[bed]", az: "çarpayı" },
-        { en: "bedroom", ipa: "['bedruːm]", az: "yataq otağı" },
-        { en: "bathroom", ipa: "['bɑːθruːm]", az: "vanna otağı" },
-        { en: "dining room", ipa: "['daɪnɪŋ ruːm]", az: "yemək otağı" },
-        { en: "kitchen", ipa: "['kɪtʃɪn]", az: "mətbəx" },
-        { en: "living room", ipa: "['lɪvɪŋ ruːm]", az: "qonaq otağı" },
-        { en: "yard", ipa: "[jɑːd]", az: "həyət" },
-        { en: "modern", ipa: "['mɒd(ə)n]", az: "müasir" },
-        { en: "old", ipa: "[əʊld]", az: "köhnə, qədim, yaşlı" },
-        { en: "apartment", ipa: "[ə'pɑːtm(ə)nt]", az: "mənzil" },
-        { en: "app", ipa: "[æp]", az: "əlavə, mobil tətbiq" },
-        { en: "chair", ipa: "[tʃeə]", az: "stul" },
-        { en: "closet", ipa: "['klɒzɪt]", az: "divar dolabı" },
-        { en: "door", ipa: "[dɔː]", az: "qapı" },
-        { en: "shower", ipa: "['ʃaʊə]", az: "duş" },
-        { en: "table", ipa: "['teɪbl]", az: "stol" },
-        { en: "wall", ipa: "[wɔːl]", az: "divar" },
-        { en: "window", ipa: "['wɪndəʊ]", az: "pəncərə" },
-        { en: "houseboat", ipa: "['haʊsbəʊt]", az: "üzən ev" },
-        { en: "comfortable", ipa: "['kʌmf(ə)təb(ə)l]", az: "rahat" },
-        { en: "stove", ipa: "[stəʊv]", az: "soba, mətbəx plitəsi" },
-        { en: "fridge", ipa: "[frɪdʒ]", az: "soyuducu" },
-        { en: "sofa", ipa: "['səʊfə]", az: "divan" },
-        { en: "vase", ipa: "[vɑːz]", az: "vaza" },
-        { en: "plant", ipa: "[plɑːnt]", az: "bitki" },
-        { en: "similar", ipa: "['sɪmɪlə]", az: "oxşar" },
-        { en: "move", ipa: "[muːv]", az: "köçmək; hərəkət etmək" },
-        { en: "cause", ipa: "[kɔːz]", az: "səbəb" },
-        { en: "consequence", ipa: "['kɒnsɪkw(ə)ns]", az: "nəticə" },
-        { en: "inside", ipa: "[ˌɪn'saɪd]", az: "içəri, içərisində" },
-        { en: "flower", ipa: "['flaʊə]", az: "gül; çiçəkləmək" },
-        { en: "search", ipa: "[sɜːtʃ]", az: "axtarmaq; axtarış" },
-        { en: "refrigerator", ipa: "[rɪ'frɪdʒəreɪtə]", az: "soyuducu" },
-        { en: "shampoo", ipa: "[ʃæm'puː]", az: "şampun" },
-        { en: "clue", ipa: "[kluː]", az: "ipucu" },
-        { en: "describe", ipa: "[dɪs'kraɪb]", az: "təsvir etmək" },
-        { en: "balcony", ipa: "['bælkənɪ]", az: "eyvan" },
-        { en: "store", ipa: "[stɔː]", az: "mağaza, dükan" },
-        { en: "nearby", ipa: "['nɪəbaɪ]", az: "yaxınlıqda" },
-        { en: "star", ipa: "[stɑː]", az: "ulduz" }
-      ],
-      "G5 · Unit 4: Family Matters": [
-        { en: "matter", ipa: "['mætə]", az: "məsələ, mövzu" },
-        { en: "description", ipa: "[dɪ'skrɪpʃn]", az: "təsvir" },
-        { en: "aunt", ipa: "[ɑːnt]", az: "xala, bibi" },
-        { en: "uncle", ipa: "['ʌŋkl]", az: "əmi, dayı" },
-        { en: "brother", ipa: "['brʌðə]", az: "qardaş" },
-        { en: "sister", ipa: "['sɪstə]", az: "bacı" },
-        { en: "parent", ipa: "['peərənt]", az: "valideyn" },
-        { en: "grandparent", ipa: "['ɡræn(d)peər(ə)nt]", az: "nənə-baba" },
-        { en: "grandpa", ipa: "['ɡræn(d)pɑː]", az: "baba" },
-        { en: "grandma", ipa: "['ɡræn(d)mɑː]", az: "nənə" },
-        { en: "grandfather", ipa: "['ɡræn(d)fɑːðə]", az: "baba" },
-        { en: "grandmother", ipa: "['ɡræn(d)mʌðə]", az: "nənə" },
-        { en: "cousin", ipa: "['kʌz(ə)n]", az: "kuzen" },
-        { en: "male", ipa: "[meɪl]", az: "kişi" },
-        { en: "female", ipa: "['fiːmeɪl]", az: "qadın" },
-        { en: "both", ipa: "[bəʊθ]", az: "hər ikisi" },
-        { en: "formal", ipa: "['fɔːm(ə)l]", az: "rəsmi" },
-        { en: "father", ipa: "['fɑːðə]", az: "ata" },
-        { en: "mother", ipa: "['mʌðə]", az: "ana" },
-        { en: "member", ipa: "['membə]", az: "üzv" },
-        { en: "together", ipa: "[tə'ɡeðə]", az: "birlikdə" },
-        { en: "eye", ipa: "[aɪ]", az: "göz" },
-        { en: "hair", ipa: "[heə]", az: "saç" },
-        { en: "dark", ipa: "[dɑːk]", az: "tünd, qara" },
-        { en: "fair", ipa: "[feə]", az: "sarışın" },
-        { en: "tall", ipa: "[tɔːl]", az: "hündür" },
-        { en: "short", ipa: "[ʃɔːt]", az: "qısa" },
-        { en: "green", ipa: "[ɡriːn]", az: "yaşıl" },
-        { en: "blue", ipa: "[bluː]", az: "mavi" },
-        { en: "brown", ipa: "[braʊn]", az: "qəhvəyi" },
-        { en: "single", ipa: "['sɪŋɡ(ə)l]", az: "subay" },
-        { en: "married", ipa: "['mærɪd]", az: "evli" },
-        { en: "celebration", ipa: "[ˌselɪ'breɪʃn]", az: "bayram" },
-        { en: "relative", ipa: "['relətɪv]", az: "qohum" },
-        { en: "party", ipa: "['pɑːtɪ]", az: "şənlik" },
-        { en: "have fun", ipa: "[hæv fʌn]", az: "əylənmək" },
-        { en: "birthday", ipa: "['bɜːθdeɪ]", az: "ad günü" },
-        { en: "remember", ipa: "[rɪ'membə]", az: "xatırlamaq" },
-        { en: "baby", ipa: "['beɪbɪ]", az: "körpə" },
-        { en: "young", ipa: "[jʌŋ]", az: "gənc, cavan" },
-        { en: "person", ipa: "['pɜːsn]", az: "şəxs" },
-        { en: "include", ipa: "[ɪn'kluːd]", az: "daxil etmək" },
-        { en: "choose", ipa: "[tʃuːz]", az: "seçmək" },
-        { en: "thank", ipa: "[θæŋk]", az: "təşəkkür etmək" }
-      ],
-      "G5 · Unit 5: A Day in the Life": [
-        { en: "daily", ipa: "['deɪlɪ]", az: "gündəlik" },
-        { en: "routine", ipa: "[ruː'tiːn]", az: "rejim" },
-        { en: "caption", ipa: "['kæpʃ(ə)n]", az: "altyazı" },
-        { en: "homework", ipa: "['həʊmwɜːk]", az: "ev tapşırığı" },
-        { en: "breakfast", ipa: "['brekfəst]", az: "səhər yeməyi" },
-        { en: "lunch", ipa: "[lʌntʃ]", az: "nahar" },
-        { en: "dinner", ipa: "['dɪnə]", az: "qəlyanaltı / axşam yeməyi" },
-        { en: "volleyball", ipa: "['vɒlɪbɔːl]", az: "voleybol" },
-        { en: "get up", ipa: "[ɡet ʌp]", az: "durmaq, oyanmaq" },
-        { en: "do homework", ipa: "[duː 'həʊmwɜːk]", az: "ev tapşırığı etmək" },
-        { en: "go to school", ipa: "[ɡəʊ tʊ skuːl]", az: "məktəbə getmək" },
-        { en: "go to bed", ipa: "[ɡəʊ tʊ bed]", az: "yatmaq" },
-        { en: "go home", ipa: "[ɡəʊ həʊm]", az: "evə getmək" },
-        { en: "take a shower", ipa: "[teɪk ə 'ʃaʊə]", az: "duş qəbul etmək" },
-        { en: "take the bus", ipa: "[teɪk ðə bʌs]", az: "avtobusa minmək" },
-        { en: "take photos", ipa: "[teɪk 'fəʊtəʊz]", az: "şəkil çəkmək" },
-        { en: "have breakfast", ipa: "[hæv 'brekfəst]", az: "səhər yeməyi yemək" },
-        { en: "have dinner", ipa: "[hæv 'dɪnə]", az: "nahar / axşam yeməyi etmək" },
-        { en: "have lunch", ipa: "[hæv lʌntʃ]", az: "qəlyanaltı etmək" },
-        { en: "play volleyball", ipa: "[pleɪ 'vɒlɪbɔːl]", az: "voleybol oynamaq" },
-        { en: "morning", ipa: "['mɔːnɪŋ]", az: "səhər" },
-        { en: "afternoon", ipa: "[ˌɑːftə'nuːn]", az: "günorta" },
-        { en: "evening", ipa: "['iːvnɪŋ]", az: "axşam" },
-        { en: "night", ipa: "[naɪt]", az: "gecə" },
-        { en: "subway", ipa: "['sʌbweɪ]", az: "metro" },
-        { en: "train", ipa: "[treɪn]", az: "qatar" },
-        { en: "rest", ipa: "[rest]", az: "dincəlmək, istirahət etmək" },
-        { en: "study", ipa: "['stʌdɪ]", az: "oxumaq, öyrənmək" },
-        { en: "rapid", ipa: "['ræpɪd]", az: "sürətli" },
-        { en: "transport", ipa: "['trænspɔːt]", az: "daşıma, nəqliyyat" },
-        { en: "shopping mall", ipa: "['ʃɒpɪŋ mɔːl]", az: "ticarət mərkəzi" },
-        { en: "author", ipa: "['ɔːθə]", az: "müəllif" },
-        { en: "hang out", ipa: "[hæŋ aʊt]", az: "əylənmək, gəzintiyə çıxmaq" },
-        { en: "free time", ipa: "[friː taɪm]", az: "asudə vaxt, boş vaxt" },
-        { en: "free", ipa: "[friː]", az: "azad, boş, pulsuz" },
-        { en: "play", ipa: "[pleɪ]", az: "oynamaq, çalmaq" },
-        { en: "videogame", ipa: "['vɪdɪəʊɡeɪm]", az: "videooyun" },
-        { en: "watch", ipa: "[wɒtʃ]", az: "izləmək; qol saatı" },
-        { en: "movie", ipa: "['muːvɪ]", az: "film" },
-        { en: "soccer", ipa: "['sɒkə(r)]", az: "futbol" },
-        { en: "listen (to)", ipa: "['lɪs(ə)n]", az: "qulaq asmaq" },
-        { en: "friend", ipa: "[frend]", az: "dost" },
-        { en: "travel", ipa: "['trævl]", az: "səyahət etmək" },
-        { en: "juggle", ipa: "['dʒʌɡ(ə)l]", az: "fokus göstərmək" }
-      ],
-      "G5 · Unit 6: School Time": [
-        { en: "schedule", ipa: "['ʃedjuːl]", az: "cədvəl" },
-        { en: "subject", ipa: "['sʌbdʒɪkt]", az: "fənn; mübtəda" },
-        { en: "history", ipa: "['hɪst(ə)rɪ]", az: "tarix" },
-        { en: "math", ipa: "[mæθ]", az: "riyaziyyat" },
-        { en: "physical education (PE)", ipa: "[ˌfɪzɪk(ə)l edʒʊ'keɪʃ(ə)n]", az: "fiziki tərbiyə" },
-        { en: "geography", ipa: "[dʒɪ'ɒɡrəfɪ]", az: "coğrafiya" },
-        { en: "break", ipa: "[breɪk]", az: "fasilə, tənəffüs" },
-        { en: "science", ipa: "['saɪəns]", az: "elm" },
-        { en: "computer science", ipa: "[kəm'pjuːtə 'saɪəns]", az: "kompüter elmləri" },
-        { en: "draw", ipa: "[drɔː]", az: "çəkmək (şəkil)" },
-        { en: "board", ipa: "[bɔːd]", az: "lövhə" },
-        { en: "bulletin board", ipa: "['bʊlətɪn bɔːd]", az: "elan lövhəsi" },
-        { en: "newspaper", ipa: "['njuːzpeɪpə]", az: "qəzet" },
-        { en: "teach", ipa: "[tiːtʃ]", az: "öyrətmək" },
-        { en: "lab (laboratory)", ipa: "[læb]", az: "laboratoriya" },
-        { en: "project", ipa: "['prɒdʒekt]", az: "layihə" },
-        { en: "center", ipa: "['sentə]", az: "mərkəz" },
-        { en: "algebra", ipa: "['ældʒɪbrə]", az: "cəbr" },
-        { en: "athletic field", ipa: "[æθ'letɪk fiːld]", az: "stadion, idman meydançası" },
-        { en: "field", ipa: "[fiːld]", az: "tarla, sahə" },
-        { en: "principal's office", ipa: "['prɪnsɪp(ə)lz 'ɒfɪs]", az: "direktorun kabineti" },
-        { en: "principal", ipa: "['prɪnsɪp(ə)l]", az: "məktəb direktoru" },
-        { en: "cafeteria", ipa: "[ˌkæfɪ'tɪərɪə]", az: "kafeteriya, yeməkxana" },
-        { en: "restroom", ipa: "['restruːm]", az: "ayaqyolu" },
-        { en: "gymnasium", ipa: "[dʒɪm'neɪzɪəm]", az: "idman zalı" },
-        { en: "science lab", ipa: "['saɪəns læb]", az: "elmi laboratoriya" },
-        { en: "library", ipa: "['laɪbrərɪ]", az: "kitabxana" },
-        { en: "teachers' lounge", ipa: "['tiːtʃəz laʊndʒ]", az: "müəllimlər otağı" },
-        { en: "lounge", ipa: "[laʊndʒ]", az: "istirahət otağı" },
-        { en: "maker lab", ipa: "['meɪkə læb]", az: "istehsalçı laboratoriyası" },
-        { en: "radio station", ipa: "['reɪdɪəʊ 'steɪʃ(ə)n]", az: "radiostansiya" },
-        { en: "printer", ipa: "['prɪntə]", az: "printer" },
-        { en: "ride", ipa: "[raɪd]", az: "sürmək" },
-        { en: "stone", ipa: "[stəʊn]", az: "daş" },
-        { en: "participant", ipa: "[pɑː'tɪsɪp(ə)nt]", az: "iştirakçı" },
-        { en: "national", ipa: "['næʃ(ə)n(ə)l]", az: "milli" },
-        { en: "participate", ipa: "[pɑː'tɪsɪpeɪt]", az: "iştirak etmək" },
-        { en: "report card", ipa: "[rɪ'pɔːt kɑːd]", az: "hesabat cədvəli" },
-        { en: "severe", ipa: "[sɪ'vɪə]", az: "sərt, şiddətli" },
-        { en: "tornado", ipa: "[tɔː'neɪdəʊ]", az: "qasırğa, tornado" },
-        { en: "hurricane", ipa: "['hʌrɪkən]", az: "qasırğa, tufan" },
-        { en: "understand", ipa: "[ˌʌndə'stænd]", az: "başa düşmək" },
-        { en: "introduction", ipa: "[ˌɪntrə'dʌkʃ(ə)n]", az: "ön söz, giriş" },
-        { en: "conclusion", ipa: "[kən'kluːʒ(ə)n]", az: "son, yekun, nəticə" },
-        { en: "discuss", ipa: "[dɪs'kʌs]", az: "müzakirə etmək" },
-        { en: "glossary", ipa: "['ɡlɒs(ə)rɪ]", az: "qlossari, lüğət" },
-        { en: "advertisement", ipa: "[əd'vɜːtɪsm(ə)nt]", az: "reklam, elan" },
-        { en: "adolescent", ipa: "[ˌædə'les(ə)nt]", az: "yeniyetmə" }
-      ],
-      "G5 · Unit 7: What's He Wearing?": [
-        { en: "wear", ipa: "[weə]", az: "geyinmək, taxmaq" },
-        { en: "choice", ipa: "[tʃɔɪs]", az: "seçim" },
-        { en: "clothing", ipa: "['kləʊðɪŋ]", az: "paltar, əyin-baş" },
-        { en: "jacket", ipa: "['dʒækɪt]", az: "pencək" },
-        { en: "pants", ipa: "[pænts]", az: "şalvar" },
-        { en: "shorts", ipa: "[ʃɔːts]", az: "şort" },
-        { en: "shoe", ipa: "[ʃuː]", az: "ayaqqabı" },
-        { en: "sweatshirt", ipa: "['swetʃɜːt]", az: "enli və uzun üst köynəyi" },
-        { en: "T-shirt", ipa: "['tiːʃɜːt]", az: "qısaqol köynək" },
-        { en: "fashion", ipa: "['fæʃ(ə)n]", az: "moda, dəb" },
-        { en: "search", ipa: "[sɜːtʃ]", az: "axtarmaq, axtarış" },
-        { en: "sneakers", ipa: "['sniːkəz]", az: "idman ayaqqabısı" },
-        { en: "buy", ipa: "[baɪ]", az: "almaq" },
-        { en: "mall", ipa: "[mɔːl]", az: "ticarət mərkəzi" },
-        { en: "look", ipa: "[lʊk]", az: "görünmək" },
-        { en: "shirt", ipa: "[ʃɜːt]", az: "köynək" },
-        { en: "hat", ipa: "[hæt]", az: "şlyapa, papaq" },
-        { en: "glasses", ipa: "['ɡlɑːsɪz]", az: "eynək" },
-        { en: "skirt", ipa: "[skɜːt]", az: "yubka" },
-        { en: "sock", ipa: "[sɒk]", az: "corab" },
-        { en: "dress", ipa: "[dres]", az: "don; geyim" },
-        { en: "top", ipa: "[tɒp]", az: "qadın paltarının üst hissəsi" },
-        { en: "boot", ipa: "[buːt]", az: "çəkmə" },
-        { en: "coat", ipa: "[kəʊt]", az: "palto" },
-        { en: "now", ipa: "[naʊ]", az: "indi" },
-        { en: "right now", ipa: "[raɪt naʊ]", az: "indicə" },
-        { en: "at the moment", ipa: "[æt ðə 'məʊmənt]", az: "hal-hazırda" },
-        { en: "desert", ipa: "['dezət]", az: "səhra" },
-        { en: "send", ipa: "[send]", az: "göndərmək" },
-        { en: "camel", ipa: "['kæm(ə)l]", az: "dəvə" },
-        { en: "loose", ipa: "[luːs]", az: "geniş, boş" },
-        { en: "head", ipa: "[hed]", az: "baş" },
-        { en: "protect", ipa: "[prə'tekt]", az: "qorumaq" },
-        { en: "sun", ipa: "[sʌn]", az: "günəş" },
-        { en: "sandal", ipa: "['sænd(ə)l]", az: "sandal" },
-        { en: "sand", ipa: "[sænd]", az: "qum" },
-        { en: "sit", ipa: "[sɪt]", az: "oturmaq" },
-        { en: "story", ipa: "['stɔːrɪ]", az: "hekayə" },
-        { en: "cold", ipa: "[kəʊld]", az: "soyuq" },
-        { en: "bring", ipa: "[brɪŋ]", az: "gətirmək" },
-        { en: "temperature", ipa: "['temprɪtʃə]", az: "temperatur, istilik" },
-        { en: "reflect", ipa: "[rɪ'flekt]", az: "əks etdirmək" },
-        { en: "prefer", ipa: "[prɪ'fɜː]", az: "üstün tutmaq" },
-        { en: "a bit", ipa: "[ə bɪt]", az: "bir az" },
-        { en: "gym", ipa: "[dʒɪm]", az: "idman zalı" },
-        { en: "accessory", ipa: "[ək'ses(ə)rɪ]", az: "aksessuar" },
-        { en: "gray / grey", ipa: "[ɡreɪ]", az: "boz" }
-      ],
-      "G5 · Unit 8: Get Moving": [
-        { en: "swim", ipa: "[swɪm]", az: "üzmək" },
-        { en: "surf", ipa: "[sɜːf]", az: "serfinq etmək" },
-        { en: "dance", ipa: "[dɑːns]", az: "rəqs; rəqs etmək" },
-        { en: "run", ipa: "[rʌn]", az: "qaçmaq" },
-        { en: "walk", ipa: "[wɔːk]", az: "yerimək, piyada getmək" },
-        { en: "ice-skate", ipa: "['aɪs skeɪt]", az: "konki sürmək" },
-        { en: "ski", ipa: "[skiː]", az: "xizək sürmək; xizək" },
-        { en: "mountain", ipa: "['maʊntɪn]", az: "dağ" },
-        { en: "ice rink", ipa: "[aɪs rɪŋk]", az: "buz meydançası" },
-        { en: "ice", ipa: "[aɪs]", az: "buz" },
-        { en: "foot", ipa: "[fʊt]", az: "ayaq" },
-        { en: "kick", ipa: "[kɪk]", az: "təpik atmaq" },
-        { en: "throw", ipa: "[θrəʊ]", az: "atmaq, tullamaq" },
-        { en: "catch", ipa: "[kætʃ]", az: "tutmaq, çatmaq" },
-        { en: "Paralympics", ipa: "[ˌpærə'lɪmpɪks]", az: "paralimpiya oyunları" },
-        { en: "eat", ipa: "[iːt]", az: "yemək" },
-        { en: "junk food", ipa: "[dʒʌŋk fuːd]", az: "zərərli qidalar" },
-        { en: "drink", ipa: "[drɪŋk]", az: "içmək" },
-        { en: "unhealthy", ipa: "[ʌn'helθɪ]", az: "qeyri-sağlam" },
-        { en: "healthy", ipa: "['helθɪ]", az: "sağlam" },
-        { en: "energy", ipa: "['enədʒɪ]", az: "enerji" },
-        { en: "soda", ipa: "['səʊdə]", az: "qazlı su" },
-        { en: "exercise", ipa: "['eksəsaɪz]", az: "idman, məşq" },
-        { en: "sit down", ipa: "[sɪt daʊn]", az: "oturmaq, əyləşmək" },
-        { en: "early", ipa: "['ɜːlɪ]", az: "erkən" },
-        { en: "late", ipa: "[leɪt]", az: "gec" },
-        { en: "muscle", ipa: "['mʌs(ə)l]", az: "əzələ" },
-        { en: "strength", ipa: "[streŋθ]", az: "güc, qüvvət" },
-        { en: "flexibility", ipa: "[ˌfleksɪ'bɪlɪtɪ]", az: "elastiklik" },
-        { en: "reduce", ipa: "[rɪ'djuːs]", az: "azaltmaq" },
-        { en: "obesity", ipa: "[əʊ'biːsɪtɪ]", az: "piylənmə, köklük" },
-        { en: "memory", ipa: "['mem(ə)rɪ]", az: "yaddaş" },
-        { en: "collaboration", ipa: "[kəˌlæbə'reɪʃn]", az: "əməkdaşlıq" },
-        { en: "respect", ipa: "[rɪ'spekt]", az: "hörmət etmək" },
-        { en: "movement", ipa: "['muːvm(ə)nt]", az: "hərəkət" },
-        { en: "demotivated", ipa: "[ˌdiː'məʊtɪveɪtɪd]", az: "ruhdan düşmüş" },
-        { en: "demotivate", ipa: "[ˌdiː'məʊtɪveɪt]", az: "ruhdan salmaq" },
-        { en: "develop", ipa: "[dɪ'veləp]", az: "inkişaf etmək" },
-        { en: "running", ipa: "['rʌnɪŋ]", az: "qaçış" },
-        { en: "cardio", ipa: "['kɑːdɪəʊ]", az: "ürək-damar" },
-        { en: "respiratory", ipa: "[rɪ'spɪrət(ə)rɪ]", az: "tənəffüs" },
-        { en: "capacity", ipa: "[kə'pæsɪtɪ]", az: "tutum, həcm, bacarıq" },
-        { en: "yoga", ipa: "['jəʊɡə]", az: "yoqa" },
-        { en: "pilates", ipa: "[pɪ'lɑːtɪz]", az: "pilates" },
-        { en: "weight", ipa: "[weɪt]", az: "çəki, ağırlıq" },
-        { en: "training", ipa: "['treɪnɪŋ]", az: "məşq, təlim" },
-        { en: "take part", ipa: "[teɪk pɑːt]", az: "iştirak etmək" }
-      ],
-      "G6 · Unit 1: About Town": [
-        { en: "direction", ipa: "[daɪ'rekʃn]", az: "istiqamət" },
-        { en: "focus", ipa: "['fəʊkəs]", az: "fikrini cəmləşdirmək" },
-        { en: "key", ipa: "[kiː]", az: "əsas, açar" },
-        { en: "competency", ipa: "['kɒmpɪtənsɪ]", az: "bacarıq" },
-        { en: "bowling alley", ipa: "['bəʊlɪŋ ælɪ]", az: "boulinq zalı" },
-        { en: "stuff", ipa: "[stʌf]", az: "şeylər" },
-        { en: "relax", ipa: "[rɪ'læks]", az: "dincəlmək, istirahət etmək" },
-        { en: "right", ipa: "[raɪt]", az: "doğru, haqlı; sağ" },
-        { en: "resident", ipa: "['rezɪd(ə)nt]", az: "daimi sakin" },
-        { en: "around", ipa: "[ə'raʊnd]", az: "təqribən, ətrafında" },
-        { en: "building", ipa: "['bɪldɪŋ]", az: "bina" },
-        { en: "tunnel", ipa: "['tʌn(ə)l]", az: "tunel, yeraltı keçid" },
-        { en: "ground", ipa: "[ɡraʊnd]", az: "torpaq, yer" },
-        { en: "statue", ipa: "['stætʃuː]", az: "heykəl" },
-        { en: "click", ipa: "[klɪk]", az: "klikləmək" },
-        { en: "behind", ipa: "[bɪ'haɪnd]", az: "arxasında" },
-        { en: "in front of", ipa: "[ɪn frʌnt əv]", az: "qarşısında" },
-        { en: "left", ipa: "[left]", az: "sol" },
-        { en: "prediction", ipa: "[prɪ'dɪkʃ(ə)n]", az: "proqnoz" },
-        { en: "sign", ipa: "[saɪn]", az: "lövhə, işarə, göstərici" },
-        { en: "route", ipa: "[ruːt]", az: "marşrut, istiqamət" },
-        { en: "get lost", ipa: "[ɡet lɒst]", az: "itmək, azmaq" },
-        { en: "twice", ipa: "[twaɪs]", az: "iki dəfə" },
-        { en: "state", ipa: "[steɪt]", az: "dövlət; ştat" },
-        { en: "heritage", ipa: "['herɪtɪdʒ]", az: "miras, irs" },
-        { en: "encyclopedia", ipa: "[ɪnˌsaɪklə'piːdɪə]", az: "ensiklopediya" },
-        { en: "match", ipa: "[mætʃ]", az: "yarış; uyğunlaşdırmaq" },
-        { en: "celebrate", ipa: "['selɪbreɪt]", az: "bayram etmək" },
-        { en: "refer (to)", ipa: "[rɪ'fɜː]", az: "aid olmaq; istinad etmək" },
-        { en: "let", ipa: "[let]", az: "qoy (ədat)" },
-        { en: "straight", ipa: "[streɪt]", az: "düz, birbaşa" },
-        { en: "turn", ipa: "[tɜːn]", az: "dönmək" },
-        { en: "Oh, I see", ipa: "[əʊ aɪ siː]", az: "başa düşdüm" },
-        { en: "depend (on)", ipa: "[dɪ'pend]", az: "asılı olmaq" },
-        { en: "cycle", ipa: "['saɪk(ə)l]", az: "dövr" },
-        { en: "decorate", ipa: "['dekəreɪt]", az: "bəzəmək" },
-        { en: "decoration", ipa: "[ˌdekə'reɪʃ(ə)n]", az: "bəzək" },
-        { en: "envelope", ipa: "['envələʊp]", az: "zərf" },
-        { en: "polite", ipa: "[pə'laɪt]", az: "nəzakətli" },
-        { en: "fireworks", ipa: "['faɪəwɜːks]", az: "atəşfəşanlıq" },
-        { en: "fair", ipa: "[feə]", az: "yarmarka, sərgi" },
-        { en: "lantern", ipa: "['læntən]", az: "çıraq, fənər" }
-      ],
-      "G6 · Unit 2: Delicious Diversity": [
-        { en: "delicious", ipa: "[dɪ'lɪʃəs]", az: "ləziz, dadlı" },
-        { en: "diversity", ipa: "[daɪ'vɜːsɪtɪ]", az: "müxtəliflik, fərqlilik" },
-        { en: "bean", ipa: "[biːn]", az: "lobya, paxla" },
-        { en: "dairy", ipa: "['deərɪ]", az: "süd məhsulları" },
-        { en: "carbohydrate", ipa: "[ˌkɑːbə'haɪdreɪt]", az: "karbohidrat" },
-        { en: "protein", ipa: "['prəʊtiːn]", az: "protein, zülal" },
-        { en: "meal", ipa: "[miːl]", az: "yemək" },
-        { en: "cutlery", ipa: "['kʌtlərɪ]", az: "çəngəl-bıçaq" },
-        { en: "fork", ipa: "[fɔːk]", az: "çəngəl" },
-        { en: "knife", ipa: "[naɪf]", az: "bıçaq" },
-        { en: "cut", ipa: "[kʌt]", az: "kəsmək, doğramaq" },
-        { en: "fry", ipa: "[fraɪ]", az: "qızartmaq" },
-        { en: "mix", ipa: "[mɪks]", az: "qarışdırmaq" },
-        { en: "chef", ipa: "[ʃef]", az: "baş aşpaz" },
-        { en: "junior", ipa: "['dʒuːnɪə]", az: "kiçik, balaca" },
-        { en: "dish", ipa: "[dɪʃ]", az: "yemək, xörək; boşqab" },
-        { en: "pass", ipa: "[pɑːs]", az: "ötürmək" },
-        { en: "serve", ipa: "[sɜːv]", az: "servis etmək" },
-        { en: "omit", ipa: "[ə'mɪt]", az: "buraxmaq, ötürmək" },
-        { en: "replace", ipa: "[rɪ'pleɪs]", az: "dəyişdirmək" },
-        { en: "nutrient", ipa: "['njuːtrɪənt]", az: "qidalandırıcı, bəsləyici" },
-        { en: "processed", ipa: "['prəʊsest]", az: "emal edilmiş, işlənmiş" },
-        { en: "avoid", ipa: "[ə'vɔɪd]", az: "qaçmaq, uzaq durmaq" },
-        { en: "ingredient", ipa: "[ɪn'ɡriːdɪənt]", az: "tərkib hissəsi, inqredient" },
-        { en: "soft", ipa: "[sɒft]", az: "spirtsiz, sərinləşdirici (içki)" },
-        { en: "flavour", ipa: "['fleɪvə]", az: "ətir; dad" },
-        { en: "frozen", ipa: "['frəʊzn]", az: "donmuş" },
-        { en: "nugget", ipa: "['nʌɡɪt]", az: "toyuq naqqesi" },
-        { en: "variety", ipa: "[və'raɪətɪ]", az: "müxtəliflik" },
-        { en: "include", ipa: "[ɪn'kluːd]", az: "daxil etmək" },
-        { en: "Mediterranean", ipa: "[ˌmedɪtə'reɪnɪən]", az: "Aralıq dənizi" },
-        { en: "pot", ipa: "[pɒt]", az: "qazan" },
-        { en: "preparation", ipa: "[ˌprepə'reɪʃ(ə)n]", az: "hazırlıq" },
-        { en: "instruction", ipa: "[ɪn'strʌkʃ(ə)n]", az: "təlimat" },
-        { en: "utensil", ipa: "[juː'tens(ə)l]", az: "mətbəx ləvazimatı" },
-        { en: "illustrate", ipa: "['ɪləstreɪt]", az: "təsvir etmək" },
-        { en: "checklist", ipa: "['tʃeklɪst]", az: "yoxlama siyahısı" },
-        { en: "tool", ipa: "[tuːl]", az: "alət" },
-        { en: "excellent", ipa: "['eks(ə)l(ə)nt]", az: "mükəmməl, əla" },
-        { en: "stand", ipa: "[stænd]", az: "stend, dəzgah" },
-        { en: "contrast", ipa: "[kən'trɑːst]", az: "zidd olmaq, müqayisə etmək" },
-        { en: "prepare", ipa: "[prɪ'peə]", az: "hazırlamaq" },
-        { en: "heat", ipa: "[hiːt]", az: "isitmək, qızdırmaq" }
-      ],
-      "G6 · Unit 3: What a Holiday!": [
-        { en: "sightseeing", ipa: "['saɪtsiːɪŋ]", az: "gəzinti" },
-        { en: "camp", ipa: "[kæmp]", az: "düşərgə salmaq" },
-        { en: "amusement", ipa: "[ə'mjuːzm(ə)nt]", az: "əyləncə" },
-        { en: "historic", ipa: "[hɪ'stɒrɪk]", az: "tarixi" },
-        { en: "local", ipa: "['ləʊk(ə)l]", az: "yerli" },
-        { en: "column", ipa: "['kɒləm]", az: "sütun" },
-        { en: "destination", ipa: "[ˌdestɪ'neɪʃ(ə)n]", az: "səyahət yeri" },
-        { en: "island", ipa: "['aɪlənd]", az: "ada" },
-        { en: "fishing", ipa: "['fɪʃɪŋ]", az: "balıq tutma" },
-        { en: "horse riding", ipa: "[hɔːs 'raɪdɪŋ]", az: "at sürmə" },
-        { en: "swimming pool", ipa: "['swɪmɪŋ puːl]", az: "üzgüçülük hovuzu" },
-        { en: "tour guide", ipa: "[tʊə ɡaɪd]", az: "tur rəhbəri, gid" },
-        { en: "adventure", ipa: "[əd'ventʃə]", az: "macəra, sərgüzəşt" },
-        { en: "comfort", ipa: "['kʌmfət]", az: "rahatlıq, əmin-amanlıq" },
-        { en: "reserve", ipa: "[rɪ'zɜːv]", az: "qoruq; sifariş vermək" },
-        { en: "reservation", ipa: "[ˌrezə'veɪʃ(ə)n]", az: "sifariş, rezervasiya" },
-        { en: "hippo", ipa: "['hɪpəʊ]", az: "su ayğırı, hippopotam" },
-        { en: "camper", ipa: "['kæmpə]", az: "avtofurqon" },
-        { en: "campsite", ipa: "['kæmpsaɪt]", az: "düşərgə yeri" },
-        { en: "sunbathe", ipa: "['sʌnbeɪð]", az: "günəş vannası qəbul etmək" },
-        { en: "bakery", ipa: "['beɪk(ə)rɪ]", az: "çörək dükanı" },
-        { en: "pastry", ipa: "['peɪstrɪ]", az: "qənnadı məmulatları" },
-        { en: "baguette", ipa: "[bæ'ɡet]", az: "baget, fransız batonu" },
-        { en: "valley", ipa: "['vælɪ]", az: "dərə, vadi" },
-        { en: "path", ipa: "[pɑːθ]", az: "cığır, yol" },
-        { en: "journey", ipa: "['dʒɜːnɪ]", az: "səyahət, səfər" },
-        { en: "vehicle", ipa: "['viːɪk(ə)l]", az: "nəqliyyat vasitəsi" },
-        { en: "lie", ipa: "[laɪ]", az: "uzanmaq" },
-        { en: "solar", ipa: "['səʊlə]", az: "günəş, günəşə aid" },
-        { en: "electricity", ipa: "[ɪˌlek'trɪsɪtɪ]", az: "elektrik" },
-        { en: "tank", ipa: "[tæŋk]", az: "çən" },
-        { en: "rainwater", ipa: "['reɪnwɔːtə]", az: "yağış suyu" },
-        { en: "secondary school", ipa: "['sek(ə)nd(ə)rɪ skuːl]", az: "orta məktəb" },
-        { en: "secondary", ipa: "['sek(ə)nd(ə)rɪ]", az: "orta" },
-        { en: "far", ipa: "[fɑː]", az: "uzaq" },
-        { en: "huge", ipa: "[hjuːdʒ]", az: "nəhəng, iri" },
-        { en: "grass", ipa: "[ɡrɑːs]", az: "ot" },
-        { en: "luckily", ipa: "['lʌkɪlɪ]", az: "xoşbəxtlikdən" },
-        { en: "dangerous", ipa: "['deɪndʒ(ə)rəs]", az: "təhlükəli" },
-        { en: "at first", ipa: "[æt fɜːst]", az: "əvvəllər, əvvəlcə" },
-        { en: "crash", ipa: "[kræʃ]", az: "toqquşma, qəza" }
-      ],
-      "G6 · Unit 4: We've All Got a Story": [
-        { en: "storytelling", ipa: "['stɔːrɪˌtelɪŋ]", az: "hekayə danışma, nağıl danışma" },
-        { en: "moral", ipa: "['mɒr(ə)l]", az: "tərbiyəvi əhəmiyyət" },
-        { en: "summary", ipa: "['sʌm(ə)rɪ]", az: "qısa məzmun, xülasə" },
-        { en: "shout", ipa: "[ʃaʊt]", az: "qışqırmaq, çığırmaq" },
-        { en: "rush", ipa: "[rʌʃ]", az: "tələsmək, atılmaq" },
-        { en: "annual", ipa: "['ænjʊəl]", az: "illik" },
-        { en: "creativity", ipa: "[ˌkriːeɪ'tɪvɪtɪ]", az: "yaradıcılıq" },
-        { en: "creative", ipa: "[kriː'eɪtɪv]", az: "yaradıcı" },
-        { en: "play a trick", ipa: "[pleɪ ə trɪk]", az: "zarafat etmək" },
-        { en: "villager", ipa: "['vɪlɪdʒə(r)]", az: "kəndli" },
-        { en: "attack", ipa: "[ə'tæk]", az: "hücum etmək" },
-        { en: "scene", ipa: "[siːn]", az: "səhnə" },
-        { en: "urban", ipa: "['ɜːb(ə)n]", az: "şəhər, şəhərə aid" },
-        { en: "myth", ipa: "[mɪθ]", az: "mif, əsatir, əfsanə" },
-        { en: "mystery", ipa: "['mɪst(ə)rɪ]", az: "sirr, müəmma" },
-        { en: "fake", ipa: "[feɪk]", az: "saxta" },
-        { en: "visual", ipa: "['vɪʒ(ʊ)əl]", az: "əyani, vizual" },
-        { en: "invent", ipa: "[ɪn'vent]", az: "icad etmək, ixtira etmək" },
-        { en: "printing press", ipa: "['prɪntɪŋ pres]", az: "çap maşını" },
-        { en: "post", ipa: "[pəʊst]", az: "göndərmək, paylaşmaq" },
-        { en: "shape", ipa: "[ʃeɪp]", az: "forma, şəkil" },
-        { en: "string", ipa: "[strɪŋ]", az: "kəndir, ip" },
-        { en: "oral", ipa: "['ɔːrəl]", az: "şifahi" },
-        { en: "written", ipa: "['rɪtn]", az: "yazılı" },
-        { en: "inventor", ipa: "[ɪn'ventə]", az: "ixtiraçı" },
-        { en: "wizard", ipa: "['wɪzəd]", az: "sehrbaz, cadugər" },
-        { en: "dwarf", ipa: "[dwɔːf]", az: "cırtdan" },
-        { en: "treasure", ipa: "['treʒə]", az: "xəzinə" },
-        { en: "magical", ipa: "['mædʒɪk(ə)l]", az: "sehrli, ovsunlu" },
-        { en: "creature", ipa: "['kriːtʃə]", az: "varlıq, məxluq" },
-        { en: "battle", ipa: "['bæt(ə)l]", az: "döyüş" },
-        { en: "initial", ipa: "[ɪ'nɪʃ(ə)l]", az: "ilkin, başlanğıc" },
-        { en: "sequence", ipa: "['siːkw(ə)ns]", az: "sıra, cərgə, ardıcıllıq" },
-        { en: "sled", ipa: "[sled]", az: "xizək" },
-        { en: "escape", ipa: "[ɪ'skeɪp]", az: "qaçmaq, aradan çıxmaq" },
-        { en: "firstly", ipa: "['fɜːs(t)lɪ]", az: "birincisi, əvvəla" },
-        { en: "finally", ipa: "['faɪnəlɪ]", az: "sonda, nəhayət" },
-        { en: "survive", ipa: "[sə'vaɪv]", az: "yaşamaq, sağ qalmaq" },
-        { en: "review", ipa: "[rɪ'vjuː]", az: "qısa məlumat, icmal" },
-        { en: "preference", ipa: "['pref(ə)r(ə)ns]", az: "seçim; üstünlük" }
-      ],
-      "G6 · Unit 5: Incredible Journeys": [
-        { en: "incredible", ipa: "[ɪn'kredɪb(ə)l]", az: "inanılmaz" },
-        { en: "means of transport", ipa: "[miːnz əv 'trænspɔːt]", az: "nəqliyyat vasitəsi" },
-        { en: "traveller", ipa: "['træv(ə)lə]", az: "səyyah" },
-        { en: "aeroplane", ipa: "['eərəpleɪn]", az: "təyyarə" },
-        { en: "boat", ipa: "[bəʊt]", az: "qayıq, gəmi" },
-        { en: "ship", ipa: "[ʃɪp]", az: "gəmi" },
-        { en: "ferry", ipa: "['ferɪ]", az: "bərə, sal" },
-        { en: "motorbike", ipa: "['məʊtəbaɪk]", az: "motosiklet" },
-        { en: "scooter", ipa: "['skuːtə]", az: "samokat" },
-        { en: "van", ipa: "[væn]", az: "yük maşını, avtofurqon" },
-        { en: "underground", ipa: "[ˌʌndə'ɡraʊnd]", az: "metro" },
-        { en: "passenger", ipa: "['pæsɪndʒə]", az: "sərnişin" },
-        { en: "strait", ipa: "[streɪt]", az: "boğaz" },
-        { en: "land", ipa: "[lænd]", az: "quru torpaq, yer" },
-        { en: "board game", ipa: "[bɔːd ɡeɪm]", az: "stolüstü oyun" },
-        { en: "suitcase", ipa: "['sjuːtkeɪs]", az: "çamadan" },
-        { en: "pack", ipa: "[pæk]", az: "qablaşdırmaq" },
-        { en: "flask", ipa: "[flɑːsk]", az: "su qabı, termos" },
-        { en: "slippers", ipa: "['slɪpəz]", az: "tərlik" },
-        { en: "imaginary", ipa: "[ɪ'mædʒɪn(ə)rɪ]", az: "xəyali" },
-        { en: "board", ipa: "[bɔːd]", az: "minmək" },
-        { en: "miss", ipa: "[mɪs]", az: "gecikmək, ötürmək" },
-        { en: "drive", ipa: "[draɪv]", az: "sürmək (maşın)" },
-        { en: "mention", ipa: "['menʃ(ə)n]", az: "qeyd etmək, adını çəkmək" },
-        { en: "inhabitant", ipa: "[ɪn'hæbɪt(ə)nt]", az: "sakin" },
-        { en: "public transport", ipa: "['pʌblɪk 'trænspɔːt]", az: "ictimai nəqliyyat" },
-        { en: "railway", ipa: "['reɪlweɪ]", az: "dəmir yolu" },
-        { en: "tram", ipa: "[træm]", az: "tramvay" },
-        { en: "deck", ipa: "[dek]", az: "mərtəbə, göyərtə" },
-        { en: "peak", ipa: "[piːk]", az: "zirvə" },
-        { en: "walkway", ipa: "['wɔːkweɪ]", az: "piyada keçidi, yolu" },
-        { en: "station", ipa: "['steɪʃ(ə)n]", az: "dayanacaq, stansiya" },
-        { en: "harbor", ipa: "['hɑːbə]", az: "liman" },
-        { en: "ticket", ipa: "['tɪkɪt]", az: "bilet" },
-        { en: "visitor", ipa: "['vɪzɪtə]", az: "ziyarətçi" },
-        { en: "score", ipa: "[skɔː]", az: "xal hesabı" },
-        { en: "get on", ipa: "[ɡet ɒn]", az: "minmək" },
-        { en: "literature", ipa: "['lɪt(ə)rətʃə]", az: "ədəbiyyat" },
-        { en: "border", ipa: "['bɔːdə]", az: "sərhəd, hüdud" },
-        { en: "horseback", ipa: "['hɔːsbæk]", az: "atın beli" },
-        { en: "cross", ipa: "[krɒs]", az: "keçmək" },
-        { en: "experience", ipa: "[ɪk'spɪərɪəns]", az: "təcrübə" },
-        { en: "distance", ipa: "['dɪst(ə)ns]", az: "məsafə" }
-      ],
-      "G6 · Unit 6: Heroes Make a Difference": [
-        { en: "personality", ipa: "[ˌpɜːsə'nælətɪ]", az: "şəxsiyyət" },
-        { en: "firefighter", ipa: "['faɪəfaɪtə]", az: "yanğınsöndürən" },
-        { en: "athlete", ipa: "['æθliːt]", az: "atlet, idmançı" },
-        { en: "brave", ipa: "[breɪv]", az: "cəsarətli, cəsur" },
-        { en: "pose", ipa: "[pəʊz]", az: "duruş, vəziyyət, poza" },
-        { en: "race", ipa: "[reɪs]", az: "qaçış yarışı" },
-        { en: "surfer", ipa: "['sɜːfə]", az: "sörfçü" },
-        { en: "triple", ipa: "['trɪp(ə)l]", az: "üç qat, üçlü" },
-        { en: "crown", ipa: "[kraʊn]", az: "tac" },
-        { en: "accident", ipa: "['æksɪd(ə)nt]", az: "bədbəxt hadisə, qəza" },
-        { en: "refugee", ipa: "[ˌrefjʊ'dʒiː]", az: "qaçqın" },
-        { en: "celebrity", ipa: "[sɪ'lebrɪtɪ]", az: "məşhur, tanınmış" },
-        { en: "no way!", ipa: "[nəʊ weɪ]", az: "qətiyyən!" },
-        { en: "bounce", ipa: "[baʊns]", az: "sıçramaq" },
-        { en: "contraction", ipa: "[kən'trækʃ(ə)n]", az: "qısaltma" },
-        { en: "bored", ipa: "[bɔːd]", az: "darıxan, bezmiş" },
-        { en: "surprised", ipa: "[sə'praɪzd]", az: "təəccüblü" },
-        { en: "excited", ipa: "[ɪk'saɪtɪd]", az: "həyəcanlı" },
-        { en: "tired", ipa: "['taɪəd]", az: "yorğun" },
-        { en: "worried", ipa: "['wʌrɪd]", az: "narahat" },
-        { en: "middle", ipa: "['mɪd(ə)l]", az: "orta, mərkəz" },
-        { en: "origin", ipa: "['ɒrɪdʒɪn]", az: "mənşə, mənbə" },
-        { en: "emperor", ipa: "['emp(ə)rə]", az: "imperator" },
-        { en: "ancient", ipa: "['eɪnʃ(ə)nt]", az: "qədim" },
-        { en: "discus", ipa: "['dɪskəs]", az: "disk" },
-        { en: "javelin", ipa: "['dʒæv(ə)lɪn]", az: "nizə, mizraq" },
-        { en: "long jump", ipa: "[lɒŋ dʒʌmp]", az: "uzun atlama" },
-        { en: "equestrian", ipa: "[ɪ'kwestrɪən]", az: "atçılıq, cıdır" },
-        { en: "chariot", ipa: "['tʃærɪət]", az: "döyüş arabası" },
-        { en: "winner", ipa: "['wɪnə]", az: "qalib" },
-        { en: "prize", ipa: "[praɪz]", az: "mükafat, təltif" },
-        { en: "result", ipa: "[rɪ'zʌlt]", az: "nəticə" },
-        { en: "hold", ipa: "[həʊld]", az: "tutmaq, saxlamaq" },
-        { en: "victory", ipa: "['vɪkt(ə)rɪ]", az: "zəfər, qələbə" },
-        { en: "specific", ipa: "[spə'sɪfɪk]", az: "xüsusi, səciyyəvi" },
-        { en: "touch", ipa: "[tʌtʃ]", az: "toxunmaq" }
-      ],
-      "G6 · Unit 7: Great Ideas": [
-        { en: "innovation", ipa: "[ˌɪnə'veɪʃ(ə)n]", az: "yenilik, innovasiya" },
-        { en: "discover", ipa: "[dɪ'skʌvə]", az: "kəşf etmək" },
-        { en: "antibiotic", ipa: "[ˌæntɪbaɪ'ɒtɪk]", az: "antibiotik" },
-        { en: "dishwasher", ipa: "['dɪʃwɒʃə]", az: "qabyuyan maşın" },
-        { en: "tomb", ipa: "[tuːm]", az: "qəbir, məqbərə" },
-        { en: "scientist", ipa: "['saɪəntɪst]", az: "alim" },
-        { en: "invention", ipa: "[ɪn'venʃ(ə)n]", az: "icad, ixtira" },
-        { en: "discovery", ipa: "[dɪ'skʌv(ə)rɪ]", az: "kəşf" },
-        { en: "torch", ipa: "[tɔːtʃ]", az: "əl fənəri, məşəl" },
-        { en: "curious", ipa: "['kjʊərɪəs]", az: "maraqlanan, maraqcıl" },
-        { en: "attend", ipa: "[ə'tend]", az: "qatılmaq, dərsə getmək" },
-        { en: "primary school", ipa: "['praɪm(ə)rɪ skuːl]", az: "ibtidai məktəb" },
-        { en: "kit", ipa: "[kɪt]", az: "əşya dəsti" },
-        { en: "accidental", ipa: "[ˌæksɪ'dentl]", az: "təsadüfi" },
-        { en: "guide dog", ipa: "[ɡaɪd dɒɡ]", az: "bələdçi it" },
-        { en: "disappear", ipa: "[ˌdɪsə'pɪə]", az: "yoxa çıxmaq, qeyb olmaq" },
-        { en: "chip", ipa: "[tʃɪp]", az: "qırıq" },
-        { en: "fall", ipa: "[fɔːl]", az: "düşmək, yıxılmaq" },
-        { en: "explain", ipa: "[ɪk'spleɪn]", az: "izah etmək" },
-        { en: "headphone", ipa: "['hedfəʊn]", az: "qulaqlıq" },
-        { en: "keyboard", ipa: "['kiːbɔːd]", az: "klaviatura" },
-        { en: "screen", ipa: "[skriːn]", az: "ekran" },
-        { en: "tablet", ipa: "['tæblət]", az: "planşet" },
-        { en: "typewriter", ipa: "['taɪpraɪtə]", az: "çap makinası" },
-        { en: "walkman", ipa: "['wɔːkmən]", az: "audiopleyer" },
-        { en: "case", ipa: "[keɪs]", az: "qab, qutu" },
-        { en: "pencil case", ipa: "['pens(ə)l keɪs]", az: "qələm qabı, qələmdan" },
-        { en: "trainers", ipa: "['treɪnəz]", az: "idman ayaqqabısı" },
-        { en: "attract", ipa: "[ə'trækt]", az: "cəlb etmək, çəkmək" },
-        { en: "access", ipa: "['ækses]", az: "giriş" },
-        { en: "pound", ipa: "[paʊnd]", az: "funt" },
-        { en: "rural", ipa: "['rʊər(ə)l]", az: "kəndə aid" },
-        { en: "autonomous", ipa: "[ɔː'tɒnəməs]", az: "avtonom, özügedən" },
-        { en: "driver-free", ipa: "['draɪvə friː]", az: "sürücüsüz" },
-        { en: "location", ipa: "[ləʊ'keɪʃ(ə)n]", az: "mövqe, yer" },
-        { en: "expansion", ipa: "[ɪk'spænʃ(ə)n]", az: "genişlənmə" },
-        { en: "expand", ipa: "[ɪk'spænd]", az: "genişlənmək" },
-        { en: "decade", ipa: "['dekeɪd]", az: "onillik, on il" },
-        { en: "operate", ipa: "['ɒpəreɪt]", az: "fəaliyyət göstərmək" },
-        { en: "microwave", ipa: "['maɪkrə(ʊ)weɪv]", az: "mikrodalğalı soba" },
-        { en: "e-commerce", ipa: "[iː'kɒmɜːs]", az: "elektron ticarət" },
-        { en: "delivery", ipa: "[dɪ'lɪv(ə)rɪ]", az: "çatdırılma" }
-      ],
-      "G6 · Unit 8: Our Natural World": [
-        { en: "environment", ipa: "[ɪn'vaɪrənm(ə)nt]", az: "ətraf mühit" },
-        { en: "weather forecast", ipa: "['weðə 'fɔːkɑːst]", az: "hava proqnozu" },
-        { en: "deforestation", ipa: "[diːˌfɒrɪ'steɪʃ(ə)n]", az: "ağac kəsimi, meşələrin qırılması" },
-        { en: "clean-up", ipa: "['kliːnʌp]", az: "təmizlik, təmizləmə" },
-        { en: "nature", ipa: "['neɪtʃə]", az: "təbiət" },
-        { en: "bay", ipa: "[beɪ]", az: "körfəz" },
-        { en: "leaflet", ipa: "['liːflət]", az: "vərəqə" },
-        { en: "hill", ipa: "[hɪl]", az: "təpə" },
-        { en: "coast", ipa: "[kəʊst]", az: "sahil" },
-        { en: "meeting point", ipa: "['miːtɪŋ pɔɪnt]", az: "görüş yeri" },
-        { en: "neighborhood", ipa: "['neɪbəhʊd]", az: "qonşuluq, yaxınlıq" },
-        { en: "mind map", ipa: "[maɪnd mæp]", az: "ağıl xəritəsi" },
-        { en: "climb", ipa: "[klaɪm]", az: "dırmanmaq, dırmaşmaq" },
-        { en: "volunteer", ipa: "[ˌvɒlən'tɪə]", az: "könüllü" },
-        { en: "prime minister", ipa: "[praɪm 'mɪnɪstə]", az: "baş nazir" },
-        { en: "rubbish", ipa: "['rʌbɪʃ]", az: "zibil" },
-        { en: "recycle", ipa: "[ˌriː'saɪk(ə)l]", az: "təkrar emal etmək" },
-        { en: "funding", ipa: "['fʌndɪŋ]", az: "maliyyələşdirmə" },
-        { en: "recyclable", ipa: "[ˌriː'saɪkləbl]", az: "təkrar istifadəyə yararlı" },
-        { en: "addition", ipa: "[ə'dɪʃ(ə)n]", az: "əlavə" },
-        { en: "opposition", ipa: "[ˌɒpə'zɪʃ(ə)n]", az: "ziddiyyət" },
-        { en: "horrible", ipa: "['hɒrəbl]", az: "dəhşətli, pis, qorxunc" },
-        { en: "thread", ipa: "[θred]", az: "mövzu" },
-        { en: "continent", ipa: "['kɒntɪnənt]", az: "qitə" },
-        { en: "soil", ipa: "[sɔɪl]", az: "torpaq" },
-        { en: "habitat", ipa: "['hæbɪtæt]", az: "yaşayış yeri" },
-        { en: "donate", ipa: "[dəʊ'neɪt]", az: "ianə vermək" },
-        { en: "community", ipa: "[kə'mjuːnɪtɪ]", az: "toplum, icma" },
-        { en: "water cycle", ipa: "['wɔːtə 'saɪk(ə)l]", az: "su dövranı" },
-        { en: "liquid", ipa: "['lɪkwɪd]", az: "maye, duru" },
-        { en: "groundwater", ipa: "['ɡraʊn(d)wɔːtə]", az: "yeraltı su" },
-        { en: "solid", ipa: "['sɒlɪd]", az: "qatı, bərk" },
-        { en: "glacier", ipa: "['ɡlæsɪə(r)]", az: "buzlaq" },
-        { en: "ice cap", ipa: "[aɪs kæp]", az: "buz örtüyü" },
-        { en: "vapour", ipa: "['veɪpə]", az: "buxar" },
-        { en: "evaporation", ipa: "[ɪˌvæpə'reɪʃ(ə)n]", az: "buxarlanma" },
-        { en: "transpiration", ipa: "[ˌtrænspɪ'reɪʃ(ə)n]", az: "ifrazat" },
-        { en: "condensation", ipa: "[ˌkɒnden'seɪʃ(ə)n]", az: "kondensasiya" },
-        { en: "precipitation", ipa: "[prɪˌsɪpɪ'teɪʃ(ə)n]", az: "yağıntı" },
-        { en: "melt", ipa: "[melt]", az: "ərimək, əritmək" },
-        { en: "stream", ipa: "[striːm]", az: "sel, çay, axın" },
-        { en: "pole", ipa: "[pəʊl]", az: "qütb" }
-      ],
-      "G7 · Welcome": [
-        { en: "read books", ipa: "[riːd bʊks]", az: "kitab oxumaq" },
-        { en: "read magazines", ipa: "[riːd ˌmæɡə'ziːnz]", az: "jurnal oxumaq" },
-        { en: "chat online", ipa: "[tʃæt 'ɒnlaɪn]", az: "onlayn söhbət etmək" },
-        { en: "go shopping", ipa: "[ɡəʊ 'ʃɒpɪŋ]", az: "alış-verişə getmək" },
-        { en: "go for a bike ride", ipa: "[ɡəʊ fər ə baɪk raɪd]", az: "velosiped sürmək" },
-        { en: "hang out with friends", ipa: "[hæŋ aʊt wɪð frendz]", az: "dostlarla vaxt keçirmək" },
-        { en: "listen to music", ipa: "['lɪs(ə)n tə 'mjuːzɪk]", az: "musiqi dinləmək" },
-        { en: "make videos", ipa: "[meɪk 'vɪdɪəʊz]", az: "videolar hazırlamaq" },
-        { en: "play an instrument", ipa: "[pleɪ ən 'ɪnstrəmənt]", az: "musiqi alətində ifa etmək" },
-        { en: "write a blog", ipa: "[raɪt ə blɒɡ]", az: "bloq yazmaq" },
-        { en: "basketball", ipa: "['bɑːskɪtbɔːl]", az: "basketbol" },
-        { en: "gymnastics", ipa: "[dʒɪm'næstɪks]", az: "gimnastika" },
-        { en: "hockey", ipa: "['hɒkɪ]", az: "hokkey" },
-        { en: "rugby", ipa: "['rʌɡbɪ]", az: "reqbi" },
-        { en: "sailing", ipa: "['seɪlɪŋ]", az: "yelkənli qayıq sürmə" },
-        { en: "table tennis", ipa: "['teɪb(ə)l 'tenɪs]", az: "stolüstü tennis" },
-        { en: "track and field", ipa: "[træk ænd fiːld]", az: "yüngül atletika" },
-        { en: "windsurfing", ipa: "['wɪndsɜːfɪŋ]", az: "vindsörfinq" },
-        { en: "bus pass", ipa: "[bʌs pɑːs]", az: "avtobus kartı, gediş kartı" },
-        { en: "camera", ipa: "['kæmərə]", az: "fotoaparat, kamera" },
-        { en: "keys", ipa: "[kiːz]", az: "açarlar" },
-        { en: "laptop", ipa: "['læptɒp]", az: "noutbuk" },
-        { en: "money", ipa: "['mʌnɪ]", az: "pul" },
-        { en: "passport", ipa: "['pɑːspɔːt]", az: "pasport" },
-        { en: "portable charger", ipa: "['pɔːtəb(ə)l 'tʃɑːdʒə]", az: "daşına bilən şarj cihazı" }
-      ],
-      "G7 · Unit 1: Watching": [
-        { en: "cartoon", ipa: "[kɑː'tuːn]", az: "cizgi filmi" },
-        { en: "comedy", ipa: "['kɒmədɪ]", az: "komediya" },
-        { en: "cooking show", ipa: "['kʊkɪŋ ʃəʊ]", az: "kulinariya verilişi" },
-        { en: "documentary", ipa: "[ˌdɒkjʊ'mentərɪ]", az: "sənədli film" },
-        { en: "drama", ipa: "['drɑːmə]", az: "dram" },
-        { en: "game show", ipa: "[ɡeɪm ʃəʊ]", az: "teleoyun, yarışma şousu" },
-        { en: "reality show", ipa: "[rɪ'ælətɪ ʃəʊ]", az: "realiti-şou" },
-        { en: "soap opera", ipa: "[səʊp 'ɒpərə]", az: "serial, sabun operası" },
-        { en: "sports show", ipa: "[spɔːts ʃəʊ]", az: "idman verilişi" },
-        { en: "talk show", ipa: "[tɔːk ʃəʊ]", az: "tok-şou, söhbət verilişi" },
-        { en: "streaming series", ipa: "['striːmɪŋ 'sɪərɪːz]", az: "onlayn platforma serialı" },
-        { en: "the news", ipa: "[ðə njuːz]", az: "xəbərlər" },
-        { en: "actor", ipa: "['æktə]", az: "aktyor" },
-        { en: "camera operator", ipa: "['kæmərə 'ɒpəreɪtə]", az: "çəkiliş üzrə operator" },
-        { en: "lights", ipa: "[laɪts]", az: "işıqlar, işıqlandırma" },
-        { en: "sound engineer", ipa: "[saʊnd ˌendʒɪ'nɪə]", az: "səs rejissoru, səs operatoru" },
-        { en: "sketch", ipa: "[sketʃ]", az: "eskiz, qaralama" },
-        { en: "storyboard", ipa: "['stɔːrɪbɔːd]", az: "hekayə lövhəsi" },
-        { en: "background", ipa: "['bækɡraʊnd]", az: "fon, arxa plan" },
-        { en: "frame", ipa: "[freɪm]", az: "kadr" },
-        { en: "audition", ipa: "[ɔː'dɪʃ(ə)n]", az: "sınaq dinləməsi" },
-        { en: "casting", ipa: "['kɑːstɪŋ]", az: "kastinq (aktyor seçimi)" },
-        { en: "animator", ipa: "['ænɪmeɪtə]", az: "animator" },
-        { en: "concept artist", ipa: "['kɒnsept 'ɑːtɪst]", az: "konsept rəssamı" },
-        { en: "screenwriter", ipa: "['skriːnraɪtə]", az: "ssenarist, ssenari müəllifi" },
-        { en: "stunt double", ipa: "[stʌnt 'dʌbl]", az: "dublyor, kaskadyor" },
-        { en: "average", ipa: "['ævərɪdʒ]", az: "orta, ortalama" },
-        { en: "episode", ipa: "['epɪsəʊd]", az: "epizod, hissə, seriya" },
-        { en: "season", ipa: "['siːz(ə)n]", az: "mövsüm, sezon" },
-        { en: "subscribe", ipa: "[səb'skraɪb]", az: "abunə olmaq" },
-        { en: "costume", ipa: "['kɒstjuːm]", az: "kostyum, geyim" },
-        { en: "makeup artist", ipa: "['meɪkʌp 'ɑːtɪst]", az: "vizajist, qrim ustası" },
-        { en: "script", ipa: "[skrɪpt]", az: "ssenari" },
-        { en: "set", ipa: "[set]", az: "set, çəkiliş meydançası" },
-        { en: "director", ipa: "[dɪ'rektə]", az: "rejissor" }
-      ],
-      "G7 · Unit 2: Past Different": [
-        { en: "cloudy", ipa: "['klaʊdɪ]", az: "buludlu" },
-        { en: "dry", ipa: "[draɪ]", az: "quru" },
-        { en: "foggy", ipa: "['fɒɡɪ]", az: "dumanlı" },
-        { en: "hot", ipa: "[hɒt]", az: "isti" },
-        { en: "icy", ipa: "['aɪsɪ]", az: "buz kimi soyuq" },
-        { en: "rainy", ipa: "['reɪnɪ]", az: "yağışlı" },
-        { en: "snowy", ipa: "['snəʊɪ]", az: "qarlı" },
-        { en: "stormy", ipa: "['stɔːmɪ]", az: "fırtınalı, qasırğalı" },
-        { en: "sunny", ipa: "['sʌnɪ]", az: "günəşli" },
-        { en: "warm", ipa: "[wɔːm]", az: "ilıq, isti, mülayim" },
-        { en: "wet", ipa: "[wet]", az: "rütubətli, yağışlı" },
-        { en: "windy", ipa: "['wɪndɪ]", az: "küləkli" },
-        { en: "blanket", ipa: "['blæŋkɪt]", az: "yorğan, ədyal, örtük" },
-        { en: "bowl", ipa: "[bəʊl]", az: "kasa, dərin boşqab" },
-        { en: "comb", ipa: "[kəʊm]", az: "daraq (düz)" },
-        { en: "cup", ipa: "[kʌp]", az: "fincan" },
-        { en: "hairbrush", ipa: "['heəbrʌʃ]", az: "daraq (fırça)" },
-        { en: "lamp", ipa: "[læmp]", az: "lampa" },
-        { en: "mirror", ipa: "['mɪrə]", az: "güzgü" },
-        { en: "pillow", ipa: "['pɪləʊ]", az: "balış, yastıq" },
-        { en: "plate", ipa: "[pleɪt]", az: "boşqab" },
-        { en: "scissors", ipa: "['sɪzəz]", az: "qayçı" },
-        { en: "spoon", ipa: "[spuːn]", az: "qaşıq" },
-        { en: "toothbrush", ipa: "['tuːθbrʌʃ]", az: "diş fırçası" },
-        { en: "muddy", ipa: "['mʌdɪ]", az: "palçıqlı" },
-        { en: "challenge", ipa: "['tʃælɪndʒ]", az: "çətinlik, sınaq" },
-        { en: "shallow", ipa: "['ʃæləʊ]", az: "dayaz" },
-        { en: "wagon", ipa: "['wæɡən]", az: "yük vaqonu" },
-        { en: "oxen", ipa: "['ɒks(ə)n]", az: "öküzlər" },
-        { en: "pioneer", ipa: "[ˌpaɪə'nɪə]", az: "ilk məskunlaşan, pioner" },
-        { en: "conquistador", ipa: "[kɒn'kwɪstədɔː]", az: "konkistador" },
-        { en: "raft", ipa: "[rɑːft]", az: "sal, kiçik qayıq" },
-        { en: "quest", ipa: "[kwest]", az: "axtarış, tapşırıq" }
-      ],
-      "G7 · Unit 3: Stories Teach": [
-        { en: "angry", ipa: "['æŋɡrɪ]", az: "əsəbi, qəzəbli" },
-        { en: "embarrassed", ipa: "[ɪm'bærəst]", az: "utanmış, pərt olmuş" },
-        { en: "lonely", ipa: "['ləʊnlɪ]", az: "tənha, yalqız" },
-        { en: "afraid", ipa: "[ə'freɪd]", az: "qorxmuş" },
-        { en: "upset", ipa: "[ʌp'set]", az: "məyus, kefi pozulmuş" },
-        { en: "nervous", ipa: "['nɜːvəs]", az: "həyəcanlı, gərgin" },
-        { en: "across", ipa: "[ə'krɒs]", az: "qarşı tərəfə" },
-        { en: "along", ipa: "[ə'lɒŋ]", az: "boyunca" },
-        { en: "between", ipa: "[bɪ'twiːn]", az: "arasında" },
-        { en: "down", ipa: "[daʊn]", az: "aşağı, aşağıya doğru" },
-        { en: "into", ipa: "['ɪntə]", az: "içinə" },
-        { en: "off", ipa: "[ɒf]", az: "-dan, -dən (düşmək, çıxmaq)" },
-        { en: "out of", ipa: "[aʊt əv]", az: "içindən" },
-        { en: "over", ipa: "['əʊvə]", az: "üzərindən, yuxarısından" },
-        { en: "past", ipa: "[pɑːst]", az: "yanından" },
-        { en: "through", ipa: "[θruː]", az: "içindən, arasından" },
-        { en: "under", ipa: "['ʌndə]", az: "altında, aşağısında" },
-        { en: "up", ipa: "[ʌp]", az: "yuxarı / yuxarıya doğru" },
-        { en: "ogre", ipa: "['əʊɡə(r)]", az: "div, qulyabanı" },
-        { en: "jungle", ipa: "['dʒʌŋɡl]", az: "cəngəllik" },
-        { en: "foolish", ipa: "['fuːlɪʃ]", az: "axmaq, ağılsız" },
-        { en: "present", ipa: "['preznt]", az: "hədiyyə" },
-        { en: "trap", ipa: "[træp]", az: "tələ" }
-      ],
-      "G7 · Unit 4: Value Most": [
-        { en: "pay", ipa: "[peɪ]", az: "ödəmək" },
-        { en: "spend", ipa: "[spend]", az: "xərcləmək" },
-        { en: "save", ipa: "[seɪv]", az: "qənaət etmək" },
-        { en: "cost", ipa: "[kɒst]", az: "qiyməti olmaq" },
-        { en: "earn", ipa: "[ɜːn]", az: "qazanmaq" },
-        { en: "owe", ipa: "[əʊ]", az: "borclu olmaq" },
-        { en: "sell", ipa: "[sel]", az: "satmaq" },
-        { en: "lend", ipa: "[lend]", az: "borc vermək" },
-        { en: "borrow", ipa: "['bɒrəʊ]", az: "borc almaq" },
-        { en: "change", ipa: "[tʃeɪndʒ]", az: "xırdalamaq, dəyişmək" },
-        { en: "thrift store", ipa: "['θrɪft stɔː]", az: "ikinci əl mallar dükanı" },
-        { en: "solar power", ipa: "['səʊlə 'paʊə]", az: "günəş enerjisi" },
-        { en: "fuel", ipa: "['fjʊəl]", az: "yanacaq" },
-        { en: "caregiver", ipa: "['keəˌɡɪvə]", az: "baxıcı, qayğı göstərən şəxs" },
-        { en: "garbage collector", ipa: "['ɡɑːbɪdʒ kə'lektə]", az: "zibil yığan, təmizlik işçisi" }
+  // F5 atanda Gmail-dən çıxmaması üçün local persistence
+  setPersistence(auth, browserLocalPersistence).catch(() => {});
+
+  // --- VOCABULARY DATABASE (G5, G6, G7) ---
+  const UNITS = [
+    {
+      id: "g5u1", grade: "GRADE 5", unit: "UNIT 1", title: "Who Am I?", emoji: "🪪",
+      words: [
+        ["name", "/neɪm/", "ad"], ["surname", "/ˈsɜːneɪm/", "soyad"], ["age", "/eɪdʒ/", "yaş"],
+        ["country", "/ˈkʌntri/", "ölkə"], ["city", "/ˈsɪti/", "şəhər"], ["language", "/ˈlæŋɡwɪdʒ/", "dil"],
+        ["student", "/ˈstjuːdənt/", "şagird"], ["teacher", "/ˈtiːtʃə/", "müəllim"], ["friend", "/frend/", "dost"],
+        ["hobby", "/ˈhɒbi/", "hobbi"], ["address", "/əˈdres/", "ünvan"], ["birthday", "/ˈbɜːθdeɪ/", "ad günü"],
+        ["nationality", "/ˌnæʃəˈnæləti/", "milliyyət"], ["school", "/skuːl/", "məktəb"], ["classmate", "/ˈklɑːsmeɪt/", "sinif yoldaşı"]
       ]
-    };
-
-    const ALL_WORDS = Object.values(UNITS).flat();
-    document.getElementById("allWordsSub").textContent = `${Object.keys(UNITS).length} bölmə • cəmi ${ALL_WORDS.length} söz (qarışıq)`;
-
-    // --- SOUND ---
-    let muted = false;
-    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-    function beep(freq, dur = 0.12, type = "sine") {
-      if (muted) return;
-      if (audioCtx.state === "suspended") audioCtx.resume();
-      const o = audioCtx.createOscillator();
-      const g = audioCtx.createGain();
-      o.type = type; o.frequency.value = freq;
-      o.connect(g); g.connect(audioCtx.destination);
-      o.start();
-      g.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + dur);
-      o.stop(audioCtx.currentTime + dur);
+    },
+    {
+      id: "g5u2", grade: "GRADE 5", unit: "UNIT 2", title: "English Everywhere!", emoji: "🌍",
+      words: [
+        ["world", "/wɜːld/", "dünya"], ["map", "/mæp/", "xəritə"], ["flag", "/flæɡ/", "bayraq"],
+        ["capital", "/ˈkæpɪtəl/", "paytaxt"], ["travel", "/ˈtrævəl/", "səyahət etmək"], ["airport", "/ˈeəpɔːt/", "hava limanı"],
+        ["passport", "/ˈpɑːspɔːt/", "pasport"], ["ticket", "/ˈtɪkɪt/", "bilet"], ["tourist", "/ˈtʊərɪst/", "turist"],
+        ["bridge", "/brɪdʒ/", "körpü"], ["river", "/ˈrɪvə/", "çay"], ["mountain", "/ˈmaʊntɪn/", "dağ"]
+      ]
+    },
+    {
+      id: "g5u3", grade: "GRADE 5", unit: "UNIT 3", title: "Where's Home?", emoji: "🏠",
+      words: [
+        ["kitchen", "/ˈkɪtʃɪn/", "mətbəx"], ["bedroom", "/ˈbedrʊm/", "yataq otağı"], ["bathroom", "/ˈbɑːθrʊm/", "hamam"],
+        ["living room", "/ˈlɪvɪŋ ruːm/", "qonaq otağı"], ["garden", "/ˈɡɑːdən/", "bağ"], ["window", "/ˈwɪndəʊ/", "pəncərə"],
+        ["door", "/dɔː/", "qapı"], ["roof", "/ruːf/", "dam"], ["stairs", "/steəz/", "pilləkən"],
+        ["sofa", "/ˈsəʊfə/", "divan"], ["mirror", "/ˈmɪrə/", "güzgü"], ["carpet", "/ˈkɑːpɪt/", "xalça"]
+      ]
+    },
+    {
+      id: "g5u4", grade: "GRADE 5", unit: "UNIT 4", title: "Family Matters", emoji: "👨‍👩‍👧‍👦",
+      words: [
+        ["mother", "/ˈmʌðə/", "ana"], ["father", "/ˈfɑːðə/", "ata"], ["brother", "/ˈbrʌðə/", "qardaş"],
+        ["sister", "/ˈsɪstə/", "bacı"], ["uncle", "/ˈʌŋkəl/", "əmi / dayı"], ["aunt", "/ɑːnt/", "bibi / xala"],
+        ["cousin", "/ˈkʌzən/", "əmioğlu / xalaoğlu"], ["grandparent", "/ˈɡrænpeərənt/", "baba / nənə"],
+        ["kind", "/kaɪnd/", "mehriban"], ["helpful", "/ˈhelpfəl/", "köməksevər"], ["funny", "/ˈfʌni/", "gülməli"]
+      ]
+    },
+    {
+      id: "g6u1", grade: "GRADE 6", unit: "UNIT 1", title: "Daily Routines", emoji: "⏰",
+      words: [
+        ["wake up", "/weɪk ʌp/", "oyanmaq"], ["brush teeth", "/brʌʃ tiːθ/", "diş fırçalamaq"],
+        ["breakfast", "/ˈbrekfəst/", "səhər yeməyi"], ["homework", "/ˈhəʊmwɜːk/", "ev tapşırığı"],
+        ["exercise", "/ˈeksəsaɪz/", "idman etmək"], ["sleep", "/sliːp/", "yatmaq"],
+        ["usually", "/ˈjuːʒuəli/", "adətən"], ["always", "/ˈɔːlweɪz/", "həmişə"], ["never", "/ˈnevə/", "heç vaxt"],
+        ["sometimes", "/ˈsʌmtaɪmz/", "bəzən"], ["evening", "/ˈiːvnɪŋ/", "axşam"], ["weekend", "/ˌwiːkˈend/", "həftəsonu"]
+      ]
+    },
+    {
+      id: "g6u2", grade: "GRADE 6", unit: "UNIT 2", title: "Food & Health", emoji: "🥗",
+      words: [
+        ["healthy", "/ˈhelθi/", "sağlam"], ["delicious", "/dɪˈlɪʃəs/", "dadlı"], ["vegetable", "/ˈvedʒtəbəl/", "tərəvəz"],
+        ["fruit", "/fruːt/", "meyvə"], ["bread", "/bred/", "çörək"], ["cheese", "/tʃiːz/", "pendir"],
+        ["water", "/ˈwɔːtə/", "su"], ["sugar", "/ˈʃʊɡə/", "şəkər"], ["salt", "/sɔːlt/", "duz"],
+        ["hungry", "/ˈhʌŋɡri/", "ac"], ["thirsty", "/ˈθɜːsti/", "susuz"], ["energy", "/ˈenədʒi/", "enerji"]
+      ]
+    },
+    {
+      id: "g6u3", grade: "GRADE 6", unit: "UNIT 3", title: "School Subjects", emoji: "🎒",
+      words: [
+        ["maths", "/mæθs/", "riyaziyyat"], ["history", "/ˈhɪstəri/", "tarix"], ["geography", "/dʒiˈɒɡrəfi/", "coğrafiya"],
+        ["science", "/ˈsaɪəns/", "elm"], ["biology", "/baɪˈɒlədʒi/", "biologiya"], ["art", "/ɑːt/", "təsviri incəsənət"],
+        ["music", "/ˈmjuːzɪk/", "musiqi"], ["exam", "/ɪɡˈzæm/", "imtahan"], ["dictionary", "/ˈdɪkʃənəri/", "lüğət"],
+        ["library", "/ˈlaɪbrəri/", "kitabxana"], ["notebook", "/ˈnəʊtbʊk/", "dəftər"], ["subject", "/ˈsʌbdʒɪkt/", "fənn"]
+      ]
+    },
+    {
+      id: "g7u1", grade: "GRADE 7", unit: "UNIT 1", title: "Technology & Media", emoji: "💻",
+      words: [
+        ["computer", "/kəmˈpjuːtə/", "kompüter"], ["internet", "/ˈɪntənet/", "internet"], ["screen", "/skriːn/", "ekran"],
+        ["keyboard", "/ˈkiːbɔːd/", "klaviatura"], ["password", "/ˈpɑːswɜːd/", "şifrə"], ["download", "/ˌdaʊnˈləʊd/", "yükləmək"],
+        ["upload", "/ˌʌpˈləʊd/", "paylaşmaq / yükləmək"], ["website", "/ˈwebsaɪt/", "veb-sayt"],
+        ["message", "/ˈmesɪdʒ/", "mesaj"], ["device", "/dɪˈvaɪs/", "cihaz"], ["network", "/ˈnetwɜːk/", "şəbəkə"]
+      ]
+    },
+    {
+      id: "g7u2", grade: "GRADE 7", unit: "UNIT 2", title: "Nature & Environment", emoji: "🌿",
+      words: [
+        ["environment", "/ɪnˈvaɪrənmənt/", "ətraf mühit"], ["pollution", "/pəˈluːʃən/", "çirklənmə"],
+        ["recycle", "/ˌriːˈsaɪkəl/", "təkrar emal etmək"], ["forest", "/ˈfɒrɪst/", "meşə"],
+        ["ocean", "/ˈəʊʃən/", "okean"], ["climate", "/ˈklaɪmət/", "iqlim"], ["wildlife", "/ˈwaɪldlaɪf/", "vəhşi təbiət"],
+        ["protect", "/prəˈtekt/", "qorumaq"], ["planet", "/ˈplænɪt/", "planet"], ["solar", "/ˈsəʊlə/", "günəş (enerjisi)"]
+      ]
+    },
+    {
+      id: "g7u3", grade: "GRADE 7", unit: "UNIT 3", title: "Jobs & Future", emoji: "🚀",
+      words: [
+        ["engineer", "/ˌendʒɪˈnɪə/", "mühəndis"], ["doctor", "/ˈdɒktə/", "həkim"], ["pilot", "/ˈpaɪlət/", "pilot"],
+        ["artist", "/ˈɑːtɪst/", "rəssam / sənətçi"], ["journalist", "/ˈdʒɜːnəlɪst/", "jurnalist"],
+        ["lawyer", "/ˈlɔːjə/", "hüquqşünas"], ["chef", "/ʃef/", "aşpaz"], ["career", "/kəˈrɪə/", "karyera"],
+        ["success", "/səkˈses/", "uğur"], ["goal", "/ɡəʊl/", "məqsəd"], ["future", "/ˈfjuːtʃə/", "gələcək"]
+      ]
     }
-    document.getElementById("muteBtn").onclick = () => {
-      muted = !muted;
-      document.getElementById("muteBtn").textContent = muted ? "🔇" : "🔊";
-    };
+  ];
 
-    // --- AUTH & STATS ---
-    let currentUser = null;
-    let xp = Number(localStorage.getItem("vd_xp") || 0);
-    let known = Number(localStorage.getItem("vd_known") || 0);
-    let streak = Number(localStorage.getItem("vd_streak") || 0);
+  const ALL_WORDS = UNITS.flatMap(u => u.words);
 
-    function updateStatsUI() {
-      document.getElementById("xpDisplay").textContent = xp;
-      document.getElementById("knownDisplay").textContent = known;
-      document.getElementById("streakDisplay").textContent = streak;
-      localStorage.setItem("vd_xp", xp);
-      localStorage.setItem("vd_known", known);
-      localStorage.setItem("vd_streak", streak);
+  // --- STATE (LocalStorage persistence so F5 never resets) ---
+  const LS_KEY = "vocabduo_az_stats_v2";
+  let stats = JSON.parse(localStorage.getItem(LS_KEY) || '{"xp":0,"known":0,"streak":0}');
+  let currentUser = null;
+
+  function saveLocalStats() {
+    localStorage.setItem(LS_KEY, JSON.stringify(stats));
+    document.getElementById("xpVal").textContent = stats.xp;
+    document.getElementById("knownVal").textContent = stats.known;
+    document.getElementById("streakVal").textContent = stats.streak;
+  }
+
+  async function syncStatsToCloud() {
+    if (!currentUser) return;
+    try {
+      await setDoc(doc(db, "leaderboard", currentUser.uid), {
+        uid: currentUser.uid,
+        name: currentUser.displayName || "Oyunçu",
+        photo: currentUser.photoURL || "",
+        xp: stats.xp,
+        known: stats.known,
+        streak: stats.streak,
+        updatedAt: Date.now()
+      }, { merge: true });
+    } catch (e) {
+      toast("Firestore xətası: " + e.code, "err");
     }
-    updateStatsUI();
+  }
 
-    document.getElementById("loginBtn").onclick = async () => {
+  saveLocalStats();
+
+  // --- TOAST ---
+  let toastTimer;
+  function toast(msg, type = "") {
+    const el = document.getElementById("toast");
+    el.textContent = msg;
+    el.className = "toast " + type;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.add("hidden"), 3500);
+  }
+
+  // --- AUTH ---
+  const loginBtn = document.getElementById("loginBtn");
+  const userChip = document.getElementById("userChip");
+  loginBtn.onclick = async () => {
+    try {
+      await signInWithPopup(auth, provider);
+      toast("Google ilə giriş edildi!", "ok");
+    } catch (e) {
+      toast("Giriş xətası: " + (e.code || e.message), "err");
+    }
+  };
+  document.getElementById("logoutBtn").onclick = () => signOut(auth);
+
+  onAuthStateChanged(auth, async (user) => {
+    currentUser = user;
+    if (user) {
+      loginBtn.classList.add("hidden");
+      userChip.classList.remove("hidden");
+      document.getElementById("userName").textContent = (user.displayName || "Oyunçu").split(" ")[0];
+      document.getElementById("userAvatar").src = user.photoURL || "https://via.placeholder.com/28";
       try {
-        await signInWithPopup(auth, provider);
-        toast("Google ilə giriş uğurlu oldu!", "ok");
-      } catch (e) {
-        toast("Giriş mümkün olmadı: " + (e.code || "xəta"), "error");
-      }
-    };
-    document.getElementById("logoutBtn").onclick = () => signOut(auth);
-
-    onAuthStateChanged(auth, async (user) => {
-      currentUser = user;
-      if (user) {
-        document.getElementById("loginBtn").classList.add("hidden");
-        document.getElementById("userInfo").classList.remove("hidden");
-        document.getElementById("userName").textContent = user.displayName || "Oyunçu";
-        document.getElementById("userAvatar").src = user.photoURL || "https://placehold.co/64x64/18181b/facc15?text=U";
-        try {
-          const ref = doc(db, "leaderboard", user.uid);
-          const snap = await getDoc(ref);
-          if (!snap.exists()) {
-            await setDoc(ref, {
-              name: user.displayName || "Oyunçu",
-              photo: user.photoURL || "",
-              xp, known, updatedAt: serverTimestamp()
-            });
-          } else {
-            const d = snap.data();
-            xp = Math.max(xp, d.xp || 0);
-            known = Math.max(known, d.known || 0);
-            updateStatsUI();
-          }
-        } catch (e) {}
-      } else {
-        document.getElementById("loginBtn").classList.remove("hidden");
-        document.getElementById("userInfo").classList.add("hidden");
-      }
-    });
-
-    async function syncScore(addXp, addKnown) {
-      xp += addXp; known += addKnown;
-      localStorage.setItem("vd_xp", xp);
-      localStorage.setItem("vd_known", known);
-      updateStatsUI();
-      if (currentUser) {
-        try {
-          const ref = doc(db, "leaderboard", currentUser.uid);
-          await setDoc(ref, {
-            name: currentUser.displayName || "Oyunçu",
-            photo: currentUser.photoURL || "",
-            xp: increment(addXp),
-            known: increment(addKnown),
-            updatedAt: serverTimestamp()
-          }, { merge: true });
-        } catch (e) {}
-      }
-    }
-
-    // --- TABS & HOME NAVIGATION ---
-    function switchTab(t) {
-      document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === t));
-      ["solo", "vs", "lb"].forEach(id => {
-        document.getElementById("tab-" + id).classList.toggle("hidden", id !== t);
-      });
-      if (t === "solo") {
-        document.getElementById("soloQuiz").classList.add("hidden");
-        document.getElementById("soloHome").classList.remove("hidden");
-      }
-    }
-    document.querySelectorAll(".tab-btn").forEach(btn => {
-      btn.onclick = () => switchTab(btn.dataset.tab);
-    });
-    document.getElementById("openLbCardBtn").onclick = () => switchTab("lb");
-    document.getElementById("openVsCardBtn").onclick = () => switchTab("vs");
-    document.getElementById("brandHomeBtn").onclick = () => switchTab("solo");
-    document.querySelectorAll(".back-home-btn").forEach(b => {
-      b.onclick = () => switchTab("solo");
-    });
-
-    // --- LIVE LEADERBOARD ---
-    try {
-      const lbQuery = query(collection(db, "leaderboard"), orderBy("known", "desc"), limit(20));
-      onSnapshot(lbQuery, (snap) => {
-        const list = document.getElementById("lbList");
-        if (snap.empty) {
-          list.innerHTML = `<p class="text-xs text-slate-400 text-center py-6">Hələ heç kim söz bilməyib. İlk sən ol!</p>`;
-          return;
+        const snap = await getDoc(doc(db, "leaderboard", user.uid));
+        if (snap.exists()) {
+          const d = snap.data();
+          stats.xp = Math.max(stats.xp, d.xp || 0);
+          stats.known = Math.max(stats.known, d.known || 0);
+          stats.streak = Math.max(stats.streak, d.streak || 0);
+          saveLocalStats();
         }
-        let html = ""; let i = 1;
-        snap.forEach(docSnap => {
-          const d = docSnap.data();
-          const medal = i === 1 ? "🥇" : i === 2 ? "🥈" : i === 3 ? "🥉" : `#${i}`;
-          html += `
-            <div class="flex items-center justify-between gap-2 bg-white/5 border border-white/10 rounded-2xl px-4 py-3">
-              <div class="flex items-center gap-3 min-w-0">
-                <span class="font-black text-amber-400 w-7 text-center">${medal}</span>
-                ${d.photo ? `<img class="w-8 h-8 rounded-full object-cover" src="${d.photo}" alt="" />` : ""}
-                <strong class="text-sm font-bold text-white truncate">${d.name || "Oyunçu"}</strong>
-              </div>
-              <div class="text-xs sm:text-sm shrink-0">
-                <span class="text-emerald-400 font-black">${d.known || 0} söz</span>
-                <span class="text-slate-400 font-semibold"> · ${d.xp || 0} XP</span>
-              </div>
-            </div>`;
-          i++;
-        });
-        list.innerHTML = html;
-      }, () => {
-        document.getElementById("lbList").innerHTML = `<p class="text-xs text-slate-400 text-center py-6">Firestore qaydalarını yoxlayın (Test mode).</p>`;
-      });
-    } catch (e) {}
+        await syncStatsToCloud();
+      } catch (e) {}
+    } else {
+      loginBtn.classList.remove("hidden");
+      userChip.classList.add("hidden");
+    }
+  });
 
-    // --- SOLO QUIZ ---
-    function shuffle(arr) { return [...arr].sort(() => Math.random() - 0.5); }
+  // --- VIEWS ---
+  const views = ["homeView", "quizView", "lbView", "vsView"];
+  function showView(id) {
+    views.forEach(v => document.getElementById(v).classList.toggle("hidden", v !== id));
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+  document.getElementById("homeLogo").onclick = () => showView("homeView");
+  document.getElementById("quizBackBtn").onclick = () => showView("homeView");
+  document.getElementById("lbBackBtn").onclick = () => showView("homeView");
+  document.getElementById("vsBackBtn").onclick = () => { leaveRoom(); showView("homeView"); };
 
-    const unitGrid = document.getElementById("unitGrid");
-    const gradeMeta = [
-      { prefix: "G5", badge: "GRADE 5", title: "5-ci sinif bölmələri", badgeCls: "bg-indigo-500/25 border-indigo-400/40 text-indigo-300", labelCls: "text-emerald-400" },
-      { prefix: "G6", badge: "GRADE 6", title: "6-cı sinif bölmələri", badgeCls: "bg-sky-500/25 border-sky-400/40 text-sky-300", labelCls: "text-sky-400" },
-      { prefix: "G7", badge: "GRADE 7", title: "7-ci sinif bölmələri", badgeCls: "bg-amber-500/25 border-amber-400/40 text-amber-300", labelCls: "text-amber-400" }
-    ];
-    const unitIcons = ["🪪","🌍","🏠","👨‍👩‍👧‍👦","⏰","🏫","👕","🏃","🏙️","🍽️","✈️","📖","🚀","🦸","💡","🌿","🎧","🎬","⛅","📜","💰"];
-    let iconIdx = 0;
-
-    gradeMeta.forEach(g => {
-      const keys = Object.keys(UNITS).filter(k => k.startsWith(g.prefix));
-      if (!keys.length) return;
-      const section = document.createElement("div");
-      section.innerHTML = `
-        <div class="flex items-center gap-2.5 mb-3">
-          <span class="px-2.5 py-0.5 rounded-md border text-[10px] font-black tracking-wider ${g.badgeCls}">${g.badge}</span>
-          <h3 class="text-sm sm:text-base font-black text-white">${g.title}</h3>
+  // --- RENDER UNITS ---
+  document.getElementById("allWordsSub").textContent = `${UNITS.length} bölmə • cəmi ${ALL_WORDS.length} söz (qarışıq)`;
+  const unitsContainer = document.getElementById("unitsContainer");
+  const grades = [...new Set(UNITS.map(u => u.grade))];
+  grades.forEach(grade => {
+    const label = grade === "GRADE 5" ? "5-ci sinif bölmələri" : grade === "GRADE 6" ? "6-cı sinif bölmələri" : "7-ci sinif bölmələri";
+    const section = document.createElement("div");
+    section.innerHTML = `<div class="grade-header"><span class="grade-tag">${grade}</span><span class="grade-title">${label}</span></div><div class="unit-grid"></div>`;
+    const grid = section.querySelector(".unit-grid");
+    UNITS.filter(u => u.grade === grade).forEach(u => {
+      const card = document.createElement("div");
+      card.className = "unit-card";
+      card.innerHTML = `
+        <div class="unit-top">
+          <span class="unit-emoji">${u.emoji}</span>
+          <span class="unit-count">${u.words.length} söz</span>
         </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"></div>
+        <div class="unit-meta">${u.grade} • ${u.unit}</div>
+        <div class="unit-name">${u.title}</div>
       `;
-      const grid = section.querySelector(".grid");
-      keys.forEach(u => {
-        const parts = u.split(":");
-        const shortTag = parts[0].replace("G5", "GRADE 5").replace("G6", "GRADE 6").replace("G7", "GRADE 7");
-        const subTitle = (parts[1] || u).trim();
-        const icon = unitIcons[iconIdx % unitIcons.length];
-        iconIdx++;
-        const btn = document.createElement("button");
-        btn.className = "unit-card-new rounded-2xl p-4 text-left flex flex-col justify-between gap-4";
-        btn.innerHTML = `
-          <div class="flex items-start justify-between gap-2">
-            <div class="w-10 h-10 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center text-xl">${icon}</div>
-            <span class="bg-white/10 text-slate-300 text-[10px] font-extrabold px-2.5 py-0.5 rounded-full">${UNITS[u].length} söz</span>
-          </div>
-          <div>
-            <div class="text-[10px] font-black uppercase tracking-wider ${g.labelCls}">${shortTag}</div>
-            <div class="text-sm font-black text-white mt-0.5 leading-snug">${subTitle}</div>
-          </div>
-        `;
-        btn.onclick = () => startSolo(u);
-        grid.appendChild(btn);
-      });
-      unitGrid.appendChild(section);
+      card.onclick = () => startQuiz(u.title, u.words);
+      grid.appendChild(card);
     });
+    unitsContainer.appendChild(section);
+  });
 
-    document.getElementById("allWordsBtn").onclick = () => startSolo("ALL");
+  // --- HELPERS ---
+  const shuffle = arr => [...arr].sort(() => Math.random() - 0.5);
+  function getOptions(correctWord) {
+    const others = shuffle(ALL_WORDS.filter(w => w[2] !== correctWord[2])).slice(0, 3).map(w => w[2]);
+    return shuffle([correctWord[2], ...others]);
+  }
 
-    let soloDeck = [], soloIdx = 0, hearts = 5, currentWord = null;
-    function startSolo(unitKey) {
-      soloDeck = shuffle(unitKey === "ALL" ? ALL_WORDS : UNITS[unitKey]);
-      soloIdx = 0; hearts = 5;
-      document.getElementById("soloUnitTitle").textContent = unitKey === "ALL" ? "Hamısı" : unitKey;
-      document.getElementById("heartsDisplay").textContent = hearts;
-      document.getElementById("soloHome").classList.add("hidden");
-      document.getElementById("soloQuiz").classList.remove("hidden");
-      renderSolo();
-    }
-    document.getElementById("exitSoloBtn").onclick = () => {
-      document.getElementById("soloQuiz").classList.add("hidden");
-      document.getElementById("soloHome").classList.remove("hidden");
-    };
+  // --- SOLO QUIZ ---
+  let quizWords = [], quizIdx = 0, quizAnswered = false;
+  document.getElementById("startAllBtn").onclick = () => startQuiz("Hamısı (Bütün sözlər)", ALL_WORDS);
 
-    function renderSolo() {
-      if (soloIdx >= soloDeck.length || hearts <= 0) {
-        toast(hearts <= 0 ? "Canlar bitdi! Yenidən cəhd et." : "Təbriklər! Bölməni bitirdin!", hearts <= 0 ? "error" : "ok");
-        document.getElementById("soloQuiz").classList.add("hidden");
-        document.getElementById("soloHome").classList.remove("hidden");
-        return;
-      }
-      currentWord = soloDeck[soloIdx];
-      document.getElementById("soloWord").textContent = currentWord.en;
-      document.getElementById("soloIpa").textContent = currentWord.ipa;
-      document.getElementById("soloFeedback").textContent = "";
-      document.getElementById("soloNextBtn").classList.add("hidden");
-      document.getElementById("soloProgress").style.width = `${(soloIdx / soloDeck.length) * 100}%`;
+  function startQuiz(title, words) {
+    quizWords = shuffle(words);
+    quizIdx = 0;
+    document.getElementById("quizUnitTitle").textContent = title;
+    showView("quizView");
+    renderQuestion();
+  }
 
-      const wrongs = shuffle(ALL_WORDS.filter(w => w.en !== currentWord.en)).slice(0, 3);
-      const opts = shuffle([currentWord, ...wrongs]);
-      const box = document.getElementById("soloOptions");
-      box.innerHTML = "";
-      opts.forEach(o => {
-        const b = document.createElement("button");
-        b.className = "opt-btn";
-        b.textContent = o.az;
-        b.onclick = () => checkSolo(b, o.az === currentWord.az);
-        box.appendChild(b);
-      });
-    }
+  function renderQuestion() {
+    quizAnswered = false;
+    const w = quizWords[quizIdx];
+    document.getElementById("quizProgressText").textContent = `${quizIdx + 1} / ${quizWords.length}`;
+    document.getElementById("progressFill").style.width = `${((quizIdx + 1) / quizWords.length) * 100}%`;
+    document.getElementById("qWord").textContent = w[0];
+    document.getElementById("qIpa").textContent = w[1];
+    document.getElementById("nextBtn").classList.add("hidden");
 
-    function checkSolo(btn, isCorrect) {
-      document.querySelectorAll("#soloOptions .opt-btn").forEach(b => {
-        b.disabled = true;
-        if (b.textContent === currentWord.az) b.classList.add("correct");
-      });
-      if (isCorrect) {
-        beep(660, 0.15);
-        streak++;
-        syncScore(10, 1);
-        document.getElementById("soloFeedback").innerHTML = `<span class="text-emerald-400">Doğrudur! +10 XP</span>`;
-      } else {
-        beep(200, 0.25, "sawtooth");
-        btn.classList.add("wrong");
-        streak = 0; hearts--;
-        updateStatsUI();
-        document.getElementById("heartsDisplay").textContent = hearts;
-        document.getElementById("soloFeedback").innerHTML = `<span class="text-rose-400">Səhv! Doğru: ${currentWord.az}</span>`;
-      }
-      document.getElementById("soloNextBtn").classList.remove("hidden");
-    }
-
-    document.getElementById("soloNextBtn").onclick = () => { soloIdx++; renderSolo(); };
-    document.getElementById("speakBtn").onclick = () => {
-      if (!currentWord || !("speechSynthesis" in window)) return;
-      const u = new SpeechSynthesisUtterance(currentWord.en);
-      u.lang = "en-US";
-      speechSynthesis.speak(u);
-    };
-
-    // --- 1v1 VS ARENA (OPEN & PASSWORD-PROTECTED ROOMS) ---
-    let vsRoomId = null, vsUnsub = null, vsTimerInt = null, myRole = null;
-    let pendingJoinRoom = null;
-
-    function genCode() {
-      const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-      return Array.from({length:4}, () => chars[Math.floor(Math.random()*chars.length)]).join("");
-    }
-    function myName() { return currentUser?.displayName || "Qonaq"; }
-    function myUid() {
-      return currentUser?.uid || (localStorage.getItem("vd_guest") || (() => {
-        const g = "g_" + Math.random().toString(36).slice(2,8);
-        localStorage.setItem("vd_guest", g);
-        return g;
-      })());
-    }
-
-    // Real-time Waiting Rooms List
-    try {
-      const roomsQ = query(collection(db, "vs_rooms"), where("status", "==", "waiting"), limit(15));
-      onSnapshot(roomsQ, (snap) => {
-        const list = document.getElementById("vsRoomsList");
-        if (snap.empty) {
-          list.innerHTML = `<p class="text-xs text-slate-400 text-center py-4">Hazırda gözləyən otaq yoxdur. İlk otağı sən yarat!</p>`;
-          return;
-        }
-        list.innerHTML = "";
-        snap.forEach(docSnap => {
-          const d = docSnap.data();
-          const code = docSnap.id;
-          const locked = !!d.isLocked;
-          const row = document.createElement("div");
-          row.className = "flex items-center justify-between gap-2 bg-white/5 border border-white/10 rounded-xl px-3.5 py-2.5";
-          row.innerHTML = `
-            <div class="flex items-center gap-2.5 min-w-0">
-              <span class="px-2 py-0.5 rounded-md text-[10px] font-black ${locked ? 'bg-rose-500/20 text-rose-300 border border-rose-500/30' : 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30'}">${locked ? '🔒 Şifrəli' : '🌍 Açıq'}</span>
-              <strong class="text-sm font-black text-white">${code}</strong>
-              <span class="text-xs text-slate-400 truncate">${d.p1Name || 'Oyunçu'}</span>
-            </div>
-            <button class="duo-btn btn-yellow px-3 py-1.5 rounded-lg text-xs font-black shrink-0">Qoşul</button>
-          `;
-          row.querySelector("button").onclick = () => attemptJoinRoom(code, d);
-          list.appendChild(row);
-        });
-      }, (err) => {
-        document.getElementById("vsRoomsList").innerHTML = `<p class="text-xs text-rose-400 text-center py-4">Real-time xəta: Firestore qaydalarını yoxlayın (${err.code || 'icazə yoxdur'}).</p>`;
-      });
-    } catch (e) {}
-
-    document.getElementById("createVsBtn").onclick = async () => {
-      const code = genCode();
-      const pw = document.getElementById("createRoomPw").value.trim();
-      vsRoomId = code; myRole = "p1";
-      const qWord = ALL_WORDS[Math.floor(Math.random() * ALL_WORDS.length)];
-      const wrongs = shuffle(ALL_WORDS.filter(w => w.en !== qWord.en)).slice(0, 3).map(w => w.az);
-      await setDoc(doc(db, "vs_rooms", code), {
-        p1: myUid(), p1Name: myName(), p1Score: 0,
-        p2: null, p2Name: null, p2Score: 0,
-        word: qWord, options: shuffle([qWord.az, ...wrongs]),
-        buzzer: null, roundEnd: Date.now() + 15000, status: "waiting",
-        isLocked: pw.length > 0, password: pw
-      });
-      toast(pw ? `Şifrəli otaq yaradıldı: ${code}` : `Açıq otaq yaradıldı: ${code}`, "ok");
-      listenVsRoom(code);
-    };
-
-    document.getElementById("joinVsBtn").onclick = async () => {
-      const code = document.getElementById("roomCodeInput").value.trim().toUpperCase();
-      if (code.length !== 4) { document.getElementById("vsStatus").textContent = "4 simvollu kod yaz!"; return; }
-      const snap = await getDoc(doc(db, "vs_rooms", code));
-      if (!snap.exists()) { document.getElementById("vsStatus").textContent = "Otaq tapılmadı!"; return; }
-      attemptJoinRoom(code, snap.data());
-    };
-
-    function attemptJoinRoom(code, data) {
-      if (data.isLocked && data.password) {
-        pendingJoinRoom = { code, data };
-        document.getElementById("pwModalRoom").textContent = code;
-        document.getElementById("pwModalInput").value = "";
-        document.getElementById("pwModalErr").textContent = "";
-        document.getElementById("pwModal").classList.remove("hidden");
-      } else {
-        completeJoinRoom(code);
-      }
-    }
-
-    document.getElementById("pwModalCancel").onclick = () => {
-      document.getElementById("pwModal").classList.add("hidden");
-      pendingJoinRoom = null;
-    };
-    document.getElementById("pwModalConfirm").onclick = () => {
-      if (!pendingJoinRoom) return;
-      const entered = document.getElementById("pwModalInput").value.trim();
-      if (entered !== pendingJoinRoom.data.password) {
-        document.getElementById("pwModalErr").textContent = "Şifrə səhvdir!";
-        return;
-      }
-      const code = pendingJoinRoom.code;
-      document.getElementById("pwModal").classList.add("hidden");
-      pendingJoinRoom = null;
-      completeJoinRoom(code);
-    };
-
-    async function completeJoinRoom(code) {
-      vsRoomId = code; myRole = "p2";
-      await updateDoc(doc(db, "vs_rooms", code), {
-        p2: myUid(), p2Name: myName(), status: "playing", roundEnd: Date.now() + 15000
-      });
-      listenVsRoom(code);
-    }
-
-    function listenVsRoom(code) {
-      document.getElementById("vsLobby").classList.add("hidden");
-      document.getElementById("vsGame").classList.remove("hidden");
-      document.getElementById("activeRoomCode").textContent = code;
-      if (vsUnsub) vsUnsub();
-      vsUnsub = onSnapshot(doc(db, "vs_rooms", code), (snap) => {
-        if (!snap.exists()) return;
-        const d = snap.data();
-        document.getElementById("p1Name").textContent = d.p1Name || "Oyunçu 1";
-        document.getElementById("p1Score").textContent = d.p1Score || 0;
-        document.getElementById("p2Name").textContent = d.p2Name || "Gözlənilir...";
-        document.getElementById("p2Score").textContent = d.p2Score || 0;
-        document.getElementById("vsWord").textContent = d.status === "waiting" ? "Rəqib gözlənilir..." : d.word.en;
-        document.getElementById("vsIpa").textContent = d.status === "waiting" ? `Kod: ${code}` : d.word.ipa;
-
-        const buzzerBtn = document.getElementById("buzzerBtn");
-        const optsDiv = document.getElementById("vsOptions");
-        const msg = document.getElementById("vsMsg");
-
-        if (d.status === "waiting") {
-          buzzerBtn.disabled = true;
-          optsDiv.classList.add("hidden");
-          msg.textContent = "Dostuna bu kodu göndər: " + code;
-        } else if (!d.buzzer) {
-          buzzerBtn.disabled = false;
-          optsDiv.classList.add("hidden");
-          msg.textContent = "Sualı bilirsənsə, Qırmızı Buzzer-ə bas!";
-        } else if (d.buzzer === myUid()) {
-          buzzerBtn.disabled = true;
-          optsDiv.classList.remove("hidden");
-          msg.textContent = "Sən basdın! 7 saniyə içində cavabı seç!";
-          optsDiv.innerHTML = "";
-          d.options.forEach(opt => {
-            const b = document.createElement("button");
-            b.className = "opt-btn";
-            b.textContent = opt;
-            b.onclick = () => answerVs(d, opt === d.word.az);
-            optsDiv.appendChild(b);
-          });
+    const grid = document.getElementById("optionsGrid");
+    grid.innerHTML = "";
+    getOptions(w).forEach(opt => {
+      const btn = document.createElement("button");
+      btn.className = "opt-btn";
+      btn.textContent = opt;
+      btn.onclick = () => {
+        if (quizAnswered) return;
+        quizAnswered = true;
+        const buttons = grid.querySelectorAll(".opt-btn");
+        buttons.forEach(b => b.disabled = true);
+        if (opt === w[2]) {
+          btn.classList.add("correct");
+          stats.xp += 10;
+          stats.known += 1;
+          stats.streak += 1;
+          saveLocalStats();
+          syncStatsToCloud();
         } else {
-          buzzerBtn.disabled = true;
-          optsDiv.classList.add("hidden");
-          msg.textContent = "Rəqib Buzzer-ə basdı! Cavabını gözlə...";
+          btn.classList.add("wrong");
+          buttons.forEach(b => { if (b.textContent === w[2]) b.classList.add("correct"); });
+          stats.streak = 0;
+          saveLocalStats();
         }
+        document.getElementById("nextBtn").classList.remove("hidden");
+      };
+      grid.appendChild(btn);
+    });
+  }
 
-        clearInterval(vsTimerInt);
-        vsTimerInt = setInterval(() => {
-          const left = Math.max(0, Math.ceil((d.roundEnd - Date.now()) / 1000));
-          document.getElementById("vsTimer").textContent = left + "s";
-          if (left <= 3 && left > 0) beep(880, 0.06);
-          if (left === 0 && myRole === "p1" && d.status === "playing") {
-            clearInterval(vsTimerInt);
-            nextVsRound(d);
-          }
-        }, 300);
-      });
-    }
+  document.getElementById("nextBtn").onclick = () => {
+    quizIdx++;
+    if (quizIdx >= quizWords.length) {
+      toast("Bölmə bitdi! 🎉", "ok");
+      showView("homeView");
+    } else renderQuestion();
+  };
 
-    document.getElementById("buzzerBtn").onclick = async () => {
-      if (!vsRoomId) return;
-      beep(520, 0.18, "square");
-      await updateDoc(doc(db, "vs_rooms", vsRoomId), { buzzer: myUid(), roundEnd: Date.now() + 7000 });
-    };
+  document.getElementById("speakBtn").onclick = () => {
+    const w = quizWords[quizIdx];
+    if (!w) return;
+    const u = new SpeechSynthesisUtterance(w[0]);
+    u.lang = "en-US";
+    speechSynthesis.speak(u);
+  };
 
-    async function answerVs(d, isCorrect) {
-      const ref = doc(db, "vs_rooms", vsRoomId);
-      if (isCorrect) {
-        beep(740, 0.2);
-        syncScore(15, 1);
-        await updateDoc(ref, { [myRole + "Score"]: increment(1) });
-      } else {
-        beep(180, 0.25, "sawtooth");
-        const opp = myRole === "p1" ? "p2" : "p1";
-        await updateDoc(ref, { [opp + "Score"]: increment(1) });
+  // --- LIVE LEADERBOARD ---
+  let unsubLb = null;
+  document.getElementById("openLbBtn").onclick = () => {
+    showView("lbView");
+    if (unsubLb) unsubLb();
+    const q = query(collection(db, "leaderboard"), orderBy("xp", "desc"), limit(20));
+    unsubLb = onSnapshot(q, (snap) => {
+      const list = document.getElementById("lbList");
+      if (snap.empty) {
+        list.innerHTML = `<div style="color:var(--muted);text-align:center;padding:20px;">Hələ oyunçu yoxdur. İlk sən ol!</div>`;
+        return;
       }
-      nextVsRound(d);
-    }
-
-    async function nextVsRound() {
-      const qWord = ALL_WORDS[Math.floor(Math.random() * ALL_WORDS.length)];
-      const wrongs = shuffle(ALL_WORDS.filter(w => w.en !== qWord.en)).slice(0, 3).map(w => w.az);
-      await updateDoc(doc(db, "vs_rooms", vsRoomId), {
-        word: qWord, options: shuffle([qWord.az, ...wrongs]),
-        buzzer: null, roundEnd: Date.now() + 15000
+      list.innerHTML = "";
+      let rank = 1;
+      snap.forEach(docSnap => {
+        const d = docSnap.data();
+        const row = document.createElement("div");
+        row.className = "lb-row";
+        row.innerHTML = `
+          <div class="lb-left">
+            <span class="lb-rank">#${rank++}</span>
+            <div>
+              <div style="font-weight:800;">${d.name || "Oyunçu"}</div>
+              <div style="font-size:12px;color:var(--muted);">✅ ${d.known || 0} söz • 🔥 ${d.streak || 0}</div>
+            </div>
+          </div>
+          <div class="lb-score">⚡ ${d.xp || 0} XP</div>
+        `;
+        list.appendChild(row);
       });
+    }, (err) => {
+      document.getElementById("lbList").innerHTML = `<div style="color:#fca5a5;text-align:center;padding:16px;">Real-time xətası: ${err.code}</div>`;
+    });
+  };
+
+  // --- 1v1 VS ARENA (REAL-TIME) ---
+  let unsubRooms = null, unsubCurrentRoom = null;
+  let currentRoomCode = null, myRole = null, vsTimerInt = null;
+  let pendingJoinRoom = null;
+
+  const myUid = () => currentUser ? currentUser.uid : (localStorage.getItem("guest_uid") || (() => { const g = "g_" + Math.random().toString(36).slice(2, 9); localStorage.setItem("guest_uid", g); return g; })());
+  const myName = () => currentUser ? (currentUser.displayName || "Oyunçu") : "Qonaq_" + myUid().slice(-3);
+
+  document.getElementById("openVsBtn").onclick = () => {
+    showView("vsView");
+    document.getElementById("vsLobby").classList.remove("hidden");
+    document.getElementById("vsGame").classList.add("hidden");
+    listenRooms();
+  };
+
+  function listenRooms() {
+    if (unsubRooms) unsubRooms();
+    const q = query(collection(db, "vs_rooms"), where("status", "==", "waiting"));
+    unsubRooms = onSnapshot(q, (snap) => {
+      const box = document.getElementById("roomsList");
+      if (snap.empty) {
+        box.innerHTML = `<div style="color:var(--muted);font-size:13px;">Hazırda gözləyən otaq yoxdur. Yeni otaq yarat!</div>`;
+        return;
+      }
+      box.innerHTML = "";
+      snap.forEach(docSnap => {
+        const r = docSnap.data();
+        const item = document.createElement("div");
+        item.className = "room-item";
+        item.innerHTML = `
+          <div>
+            <div style="font-weight:800;">${r.isLocked ? "🔒" : "🌍"} Otaq #${docSnap.id} — ${r.p1Name}</div>
+            <div style="font-size:12px;color:var(--muted);">${r.isLocked ? "Şifrəli otaq" : "Açıq otaq"}</div>
+          </div>
+          <button class="vs-btn green">Qoşul</button>
+        `;
+        item.querySelector("button").onclick = () => attemptJoin(docSnap.id, r);
+        box.appendChild(item);
+      });
+    }, (err) => {
+      document.getElementById("roomsList").innerHTML = `<div style="color:#fca5a5;font-size:13px;">Otaq siyahısı xətası: ${err.code}</div>`;
+    });
+  }
+
+  function randomCode() {
+    const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+    return Array.from({ length: 4 }, () => chars[Math.floor(Math.random() * chars.length)]).join("");
+  }
+
+  function pickWordObj() {
+    const w = ALL_WORDS[Math.floor(Math.random() * ALL_WORDS.length)];
+    return { en: w[0], ipa: w[1], az: w[2], opts: getOptions(w) };
+  }
+
+  document.getElementById("createRoomBtn").onclick = async () => {
+    const pass = document.getElementById("roomPassInput").value.trim();
+    const code = randomCode();
+    try {
+      await setDoc(doc(db, "vs_rooms", code), {
+        code, status: "waiting",
+        isLocked: pass.length > 0, password: pass,
+        p1Uid: myUid(), p1Name: myName(), p1Score: 0,
+        p2Uid: null, p2Name: null, p2Score: 0,
+        buzzerUid: null, buzzerName: null,
+        word: pickWordObj(),
+        roundState: "buzzing", // buzzing | answering | done
+        deadline: Date.now() + 15000,
+        updatedAt: Date.now()
+      });
+      enterRoom(code, "p1");
+    } catch (e) {
+      toast("Otaq yaradılmadı: " + e.code, "err");
+    }
+  };
+
+  document.getElementById("joinCodeBtn").onclick = async () => {
+    const code = document.getElementById("joinCodeInput").value.trim().toUpperCase();
+    if (!code) return toast("Otaq kodunu yazın!", "err");
+    try {
+      const snap = await getDoc(doc(db, "vs_rooms", code));
+      if (!snap.exists()) return toast("Belə otaq tapılmadı!", "err");
+      attemptJoin(code, snap.data());
+    } catch (e) {
+      toast("Xəta: " + e.code, "err");
+    }
+  };
+
+  function attemptJoin(code, roomData) {
+    if (roomData.p1Uid === myUid()) return enterRoom(code, "p1");
+    if (roomData.isLocked) {
+      pendingJoinRoom = { code, roomData };
+      document.getElementById("modalPassInput").value = "";
+      document.getElementById("passModal").classList.remove("hidden");
+    } else {
+      completeJoin(code);
+    }
+  }
+
+  document.getElementById("modalCancelBtn").onclick = () => {
+    pendingJoinRoom = null;
+    document.getElementById("passModal").classList.add("hidden");
+  };
+  document.getElementById("modalConfirmBtn").onclick = () => {
+    if (!pendingJoinRoom) return;
+    const entered = document.getElementById("modalPassInput").value.trim();
+    if (entered !== pendingJoinRoom.roomData.password) {
+      return toast("Şifrə yanlışdır!", "err");
+    }
+    const code = pendingJoinRoom.code;
+    pendingJoinRoom = null;
+    document.getElementById("passModal").classList.add("hidden");
+    completeJoin(code);
+  };
+
+  async function completeJoin(code) {
+    try {
+      await updateDoc(doc(db, "vs_rooms", code), {
+        status: "playing",
+        p2Uid: myUid(), p2Name: myName(),
+        deadline: Date.now() + 15000
+      });
+      enterRoom(code, "p2");
+    } catch (e) {
+      toast("Qoşulma xətası: " + e.code, "err");
+    }
+  }
+
+  function enterRoom(code, role) {
+    currentRoomCode = code;
+    myRole = role;
+    document.getElementById("vsLobby").classList.add("hidden");
+    document.getElementById("vsGame").classList.remove("hidden");
+    document.getElementById("vsRoomBadge").textContent = "OTAQ #" + code;
+    document.getElementById("displayRoomCode").textContent = code;
+
+    if (unsubCurrentRoom) unsubCurrentRoom();
+    unsubCurrentRoom = onSnapshot(doc(db, "vs_rooms", code), (snap) => {
+      if (!snap.exists()) {
+        toast("Otaq bağlandı.", "err");
+        leaveRoom();
+        return;
+      }
+      renderRoom(snap.data());
+    });
+  }
+
+  function renderRoom(r) {
+    document.getElementById("p1Name").textContent = r.p1Name || "Oyunçu 1";
+    document.getElementById("p1Score").textContent = r.p1Score || 0;
+    document.getElementById("p2Name").textContent = r.p2Name || "Gözlənilir...";
+    document.getElementById("p2Score").textContent = r.p2Score || 0;
+
+    if (r.status === "waiting") {
+      document.getElementById("vsWaiting").classList.remove("hidden");
+      document.getElementById("vsActive").classList.add("hidden");
+      return;
     }
 
-    document.getElementById("leaveVsBtn").onclick = async () => {
-      if (vsUnsub) vsUnsub();
-      clearInterval(vsTimerInt);
-      vsRoomId = null;
-      document.getElementById("vsGame").classList.add("hidden");
-      document.getElementById("vsLobby").classList.remove("hidden");
-    };
-  </script>
+    document.getElementById("vsWaiting").classList.add("hidden");
+    document.getElementById("vsActive").classList.remove("hidden");
+    document.getElementById("vsWord").textContent = r.word.en;
+    document.getElementById("vsIpa").textContent = r.word.ipa;
+
+    const buzzBtn = document.getElementById("buzzerBtn");
+    const optsDiv = document.getElementById("vsOptions");
+    const nextBtn = document.getElementById("vsNextBtn");
+    const statusText = document.getElementById("vsStatusText");
+
+    clearInterval(vsTimerInt);
+    vsTimerInt = setInterval(() => {
+      const left = Math.max(0, Math.ceil((r.deadline - Date.now()) / 1000));
+      document.getElementById("vsTimer").textContent = left + "s";
+    }, 300);
+
+    if (r.roundState === "buzzing") {
+      statusText.textContent = "Kim birinci qırmızı düyməyə bassa, cavab verir!";
+      buzzBtn.classList.remove("hidden");
+      buzzBtn.disabled = false;
+      optsDiv.classList.add("hidden");
+      nextBtn.classList.add("hidden");
+    } else if (r.roundState === "answering") {
+      buzzBtn.classList.add("hidden");
+      nextBtn.classList.add("hidden");
+      if (r.buzzerUid === myUid()) {
+        statusText.textContent = "⚡ Sən birinci basdın! Düzgün cavabı seç:";
+        optsDiv.classList.remove("hidden");
+        optsDiv.innerHTML = "";
+        r.word.opts.forEach(opt => {
+          const b = document.createElement("button");
+          b.className = "opt-btn";
+          b.textContent = opt;
+          b.onclick = () => submitVsAnswer(r, opt);
+          optsDiv.appendChild(b);
+        });
+      } else {
+        statusText.textContent = `⏳ ${r.buzzerName} birinci basdı, cavab verir...`;
+        optsDiv.classList.add("hidden");
+      }
+    } else if (r.roundState === "done") {
+      buzzBtn.classList.add("hidden");
+      optsDiv.classList.add("hidden");
+      statusText.textContent = r.lastResult || "Raund bitdi!";
+      nextBtn.classList.remove("hidden");
+    }
+  }
+
+  document.getElementById("buzzerBtn").onclick = async () => {
+    if (!currentRoomCode) return;
+    await updateDoc(doc(db, "vs_rooms", currentRoomCode), {
+      roundState: "answering",
+      buzzerUid: myUid(),
+      buzzerName: myName(),
+      deadline: Date.now() + 7000
+    });
+  };
+
+  async function submitVsAnswer(r, chosen) {
+    const isCorrect = chosen === r.word.az;
+    const scoreField = myRole === "p1" ? "p1Score" : "p2Score";
+    const newScore = (myRole === "p1" ? r.p1Score : r.p2Score) + (isCorrect ? 1 : 0);
+    await updateDoc(doc(db, "vs_rooms", currentRoomCode), {
+      [scoreField]: newScore,
+      roundState: "done",
+      lastResult: isCorrect ? `✅ ${myName()} düzgün tapdı: "${r.word.az}"` : `❌ ${myName()} səhv dedi! Düzgün cavab: "${r.word.az}"`
+    });
+  }
+
+  document.getElementById("vsNextBtn").onclick = async () => {
+    if (!currentRoomCode) return;
+    await updateDoc(doc(db, "vs_rooms", currentRoomCode), {
+      word: pickWordObj(),
+      buzzerUid: null, buzzerName: null,
+      roundState: "buzzing",
+      deadline: Date.now() + 15000
+    });
+  };
+
+  function leaveRoom() {
+    if (unsubCurrentRoom) { unsubCurrentRoom(); unsubCurrentRoom = null; }
+    clearInterval(vsTimerInt);
+    currentRoomCode = null;
+    myRole = null;
+    document.getElementById("vsLobby").classList.remove("hidden");
+    document.getElementById("vsGame").classList.add("hidden");
+    document.getElementById("vsRoomBadge").textContent = "LOBBİ";
+  }
+  document.getElementById("leaveRoomBtn").onclick = leaveRoom;
+</script>
 </body>
 </html>
