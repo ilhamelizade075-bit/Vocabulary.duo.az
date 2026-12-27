@@ -122,6 +122,39 @@
     .animate-shake { animation: shake 0.35s ease; }
     .animate-pop { animation: pop 0.25s ease; }
 
+    /* Glowing Red Buzzer Button */
+    @keyframes buzzerPulse {
+      0%, 100% {
+        box-shadow: 0 10px 0 #8b0000, 0 0 28px rgba(239, 68, 68, 0.65), inset 0 4px 12px rgba(255, 255, 255, 0.35);
+      }
+      50% {
+        box-shadow: 0 10px 0 #8b0000, 0 0 54px rgba(239, 68, 68, 0.95), inset 0 4px 18px rgba(255, 255, 255, 0.5);
+      }
+    }
+    .buzzer-btn {
+      background: radial-gradient(circle at 35% 30%, #ff6b6b 0%, #ef4444 45%, #b91c1c 100%);
+      border: 4px solid #fca5a5;
+      color: #ffffff;
+      animation: buzzerPulse 1.4s infinite ease-in-out;
+      transition: transform 0.08s ease, box-shadow 0.08s ease;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .buzzer-btn:hover:not(:disabled) {
+      filter: brightness(1.08);
+    }
+    .buzzer-btn:active:not(:disabled) {
+      transform: translateY(7px) scale(0.97);
+      box-shadow: 0 3px 0 #8b0000, 0 0 40px rgba(239, 68, 68, 0.9);
+      animation: none;
+    }
+    .buzzer-btn:disabled {
+      opacity: 0.45;
+      animation: none;
+      filter: grayscale(0.5);
+      cursor: not-allowed;
+    }
+
     /* Custom scrollbar */
     ::-webkit-scrollbar { width: 8px; height: 8px; }
     ::-webkit-scrollbar-track { background: #0f172a; }
@@ -178,16 +211,40 @@
             <span>❤️</span>
             <span id="heartsCount">5</span>
           </div>
+
+          <!-- Auth Area -->
+          <div id="authHeaderArea" class="flex items-center gap-2">
+            <button id="googleLoginBtn" class="duo-btn flex items-center gap-2 px-3 py-1.5 rounded-xl bg-white text-slate-900 font-bold text-xs sm:text-sm shadow-[0_3px_0_#cbd5e1] hover:bg-slate-100">
+              <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24">
+                <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+                <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+                <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/>
+                <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
+              </svg>
+              <span class="hidden md:inline">Google (Gmail) ilə daxil ol</span>
+              <span class="md:hidden">Giriş</span>
+            </button>
+            <div id="userProfilePill" class="hidden flex items-center gap-2 pl-1.5 pr-2.5 py-1 rounded-xl bg-slate-800/90 border border-white/15">
+              <img id="userAvatarImg" src="" alt="avatar" class="w-7 h-7 rounded-lg object-cover border border-white/20" />
+              <span id="userDisplayName" class="text-xs font-bold text-white max-w-[90px] truncate hidden sm:inline"></span>
+              <button id="logoutBtn" title="Çıxış et" class="text-slate-400 hover:text-rose-400 transition ml-0.5">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+              </button>
+            </div>
+          </div>
         </div>
       </div>
     </header>
+
+    <!-- Custom Toast Notification -->
+    <div id="toastContainer" class="fixed top-20 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
     <!-- MAIN CONTENT -->
     <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-6 sm:py-8">
 
       <!-- HOME SCREEN (Unit Selector) -->
       <section id="homeScreen" class="animate-fade-in">
-        <div class="text-center max-w-2xl mx-auto mb-8">
+        <div class="text-center max-w-2xl mx-auto mb-6">
           <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#58cc02]/15 border border-[#58cc02]/30 text-[#7ae829] text-xs font-bold uppercase tracking-wider mb-3">
             <span>📚</span> Game Changer &amp; Shape It • 5, 6 və 7-ci Sinif
           </div>
@@ -195,8 +252,33 @@
             İngilis sözlərini əylənərək öyrən!
           </h1>
           <p class="text-slate-400 text-sm sm:text-base">
-            Bölmə seçin və ya bütün sözlərlə qarışıq yarışa başlayın. Hər düzgün cavab <span class="text-sky-400 font-semibold">+10 XP</span> qazandırır!
+            Bölmə seçin, <span class="text-amber-400 font-semibold">Canlı Lövhə</span>də yarışın və ya <span class="text-rose-400 font-semibold">VS Arena</span>da qırmızı düyməyə birinci basın!
           </p>
+        </div>
+
+        <!-- Mode Navigation Pills: Canlı Lövhə & VS Yarış (1v1) -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 mb-6">
+          <button id="openLeaderboardBtn" class="duo-btn rounded-3xl p-4 sm:p-5 bg-gradient-to-br from-amber-500/20 to-yellow-600/10 border-2 border-amber-400/40 shadow-[0_5px_0_rgba(180,83,9,0.5)] flex items-center justify-between gap-4 text-left hover:border-amber-300">
+            <div class="flex items-center gap-3.5">
+              <div class="w-12 h-12 rounded-2xl bg-amber-500/25 border border-amber-400/40 flex items-center justify-center text-2xl shrink-0">🏅</div>
+              <div>
+                <div class="text-lg font-extrabold text-amber-300">Canlı Lövhə</div>
+                <div class="text-xs text-amber-100/75 font-medium">Ən çox söz bilən oyunçular (Real-time)</div>
+              </div>
+            </div>
+            <span class="px-2.5 py-1 rounded-full bg-amber-400/20 text-amber-300 text-[11px] font-extrabold uppercase">Canlı</span>
+          </button>
+
+          <button id="openVsArenaBtn" class="duo-btn rounded-3xl p-4 sm:p-5 bg-gradient-to-br from-rose-600/30 to-red-800/20 border-2 border-rose-500/55 shadow-[0_5px_0_rgba(159,18,57,0.6)] flex items-center justify-between gap-4 text-left hover:border-rose-400">
+            <div class="flex items-center gap-3.5">
+              <div class="w-12 h-12 rounded-2xl bg-rose-500/30 border border-rose-400/50 flex items-center justify-center text-2xl shrink-0">🔴</div>
+              <div>
+                <div class="text-lg font-extrabold text-white">VS Yarış (1v1)</div>
+                <div class="text-xs text-rose-200/80 font-medium">Qırmızı düymə + 15 san taymerli duel!</div>
+              </div>
+            </div>
+            <span class="px-2.5 py-1 rounded-full bg-rose-500 text-white text-[11px] font-extrabold uppercase animate-pulse">1v1</span>
+          </button>
         </div>
 
         <!-- "Hamısı" Hero Card -->
@@ -320,6 +402,222 @@
             <button id="backToUnitsBtn" class="flex-1 duo-btn duo-option py-3.5 rounded-2xl font-bold text-base">
               Ana səhifə
             </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- LIVE LEADERBOARD SCREEN -->
+      <section id="leaderboardScreen" class="hidden max-w-3xl mx-auto animate-fade-in">
+        <div class="flex items-center justify-between gap-3 mb-6">
+          <div class="flex items-center gap-3">
+            <button id="lbBackBtn" class="w-10 h-10 rounded-xl bg-slate-800/80 border border-white/10 flex items-center justify-center text-slate-300 hover:text-white hover:bg-slate-700 transition">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+            </button>
+            <div>
+              <h2 class="text-2xl sm:text-3xl font-extrabold text-white flex items-center gap-2">🏅 Canlı Lövhə</h2>
+              <p class="text-xs sm:text-sm text-slate-400">Real vaxt rejimində ən çox söz bilən və XP toplayan oyunçular</p>
+            </div>
+          </div>
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 text-xs font-bold">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span> CANLI
+          </span>
+        </div>
+
+        <div id="lbLoginPrompt" class="hidden mb-5 rounded-2xl p-4 bg-amber-500/15 border border-amber-400/30 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="text-sm text-amber-100">
+            <span class="font-bold text-amber-300">Sıralamaya düşmək üçün:</span> Google (Gmail) hesabınızla daxil olun ki, xallarınız canlı lövhədə görünsün!
+          </div>
+          <button id="lbPromptLoginBtn" class="duo-btn px-4 py-2 rounded-xl bg-white text-slate-900 font-bold text-xs shrink-0 shadow-[0_3px_0_#cbd5e1]">
+            Gmail ilə daxil ol
+          </button>
+        </div>
+
+        <div class="glass rounded-3xl overflow-hidden shadow-2xl">
+          <div class="grid grid-cols-12 px-4 sm:px-6 py-3 bg-slate-900/70 border-b border-white/10 text-[11px] font-extrabold uppercase tracking-wider text-slate-400">
+            <div class="col-span-2 sm:col-span-1">#</div>
+            <div class="col-span-5 sm:col-span-6">Oyunçu</div>
+            <div class="col-span-3 sm:col-span-3 text-center">Bilən sözlər</div>
+            <div class="col-span-2 text-right">XP</div>
+          </div>
+          <div id="leaderboardList" class="divide-y divide-white/5 max-h-[60vh] overflow-y-auto">
+            <div class="p-8 text-center text-slate-400 text-sm">Yüklənir...</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VS ARENA LOBBY SCREEN -->
+      <section id="vsLobbyScreen" class="hidden max-w-3xl mx-auto animate-fade-in">
+        <div class="flex items-center justify-between gap-3 mb-6">
+          <div class="flex items-center gap-3">
+            <button id="vsLobbyBackBtn" class="w-10 h-10 rounded-xl bg-slate-800/80 border border-white/10 flex items-center justify-center text-slate-300 hover:text-white hover:bg-slate-700 transition">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+            </button>
+            <div>
+              <h2 class="text-2xl sm:text-3xl font-extrabold text-white flex items-center gap-2">🔴 VS Arena (1v1)</h2>
+              <p class="text-xs sm:text-sm text-slate-400">10 sual • Qırmızı düyməyə birinci basan cavab verir! (15 san / 7 san)</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+          <!-- Create Room Card -->
+          <div class="glass rounded-3xl p-5 sm:p-6 flex flex-col justify-between gap-4 border border-rose-500/25">
+            <div>
+              <div class="text-lg font-extrabold text-white mb-1">Yeni Otaq Yarat</div>
+              <p class="text-xs text-slate-400 mb-4">Bölməni seçin və dostunuza 4 simvollu kodu göndərin.</p>
+              <label class="block text-xs font-bold text-slate-300 mb-1.5">Bölmə seçimi:</label>
+              <select id="vsUnitSelect" class="w-full rounded-xl bg-slate-900/90 border border-white/15 px-3 py-2.5 text-sm text-white font-medium focus:outline-none focus:border-rose-400">
+                <option value="all">Hamısı (Bütün sözlər)</option>
+              </select>
+            </div>
+            <button id="createRoomBtn" class="duo-btn duo-red w-full py-3.5 rounded-2xl font-extrabold text-sm sm:text-base">
+              🔥 Otaq Yarat
+            </button>
+          </div>
+
+          <!-- Join Room Card -->
+          <div class="glass rounded-3xl p-5 sm:p-6 flex flex-col justify-between gap-4 border border-sky-500/25">
+            <div>
+              <div class="text-lg font-extrabold text-white mb-1">Otağa Qoşul</div>
+              <p class="text-xs text-slate-400 mb-4">Dostunuzdan aldığınız 4 simvollu kodu daxil edin.</p>
+              <label class="block text-xs font-bold text-slate-300 mb-1.5">Otaq kodu:</label>
+              <input id="joinRoomInput" type="text" maxlength="4" placeholder="Məs: A7X2" class="w-full rounded-xl bg-slate-900/90 border border-white/15 px-4 py-2.5 text-lg text-center font-mono font-extrabold tracking-[0.25em] uppercase text-white focus:outline-none focus:border-sky-400" />
+            </div>
+            <button id="joinRoomBtn" class="duo-btn w-full py-3.5 rounded-2xl font-extrabold text-sm sm:text-base bg-gradient-to-b from-sky-500 to-sky-600 text-white shadow-[0_5px_0_#0369a1]">
+              ⚡ Koda görə qoşul
+            </button>
+          </div>
+        </div>
+
+        <!-- Open Active Rooms List -->
+        <div class="glass rounded-3xl p-5 sm:p-6">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="font-extrabold text-white text-base">Açıq otaqlar</h3>
+            <span class="text-xs text-slate-400">Bir kliklə qoşulun</span>
+          </div>
+          <div id="openRoomsList" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="col-span-full text-center text-sm text-slate-400 py-4">Açıq otaqlar axtarılır...</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VS MATCH SCREEN -->
+      <section id="vsMatchScreen" class="hidden max-w-3xl mx-auto animate-fade-in">
+        <!-- Waiting Banner -->
+        <div id="vsWaitingBox" class="hidden glass rounded-3xl p-8 text-center mb-6 border border-amber-400/30">
+          <div class="text-5xl mb-3 animate-bounce">⏳</div>
+          <h3 class="text-2xl font-extrabold text-white mb-2">Rəqib gözlənilir...</h3>
+          <p class="text-sm text-slate-400 mb-5">Bu kodu dostunuza göndərin ki, yarışa qoşulsun:</p>
+          <div class="inline-flex items-center gap-3 px-6 py-3 rounded-2xl bg-slate-900/90 border-2 border-dashed border-amber-400/60 mb-5">
+            <span id="vsWaitingCode" class="font-mono text-4xl font-extrabold tracking-[0.25em] text-amber-400">----</span>
+            <button id="copyRoomCodeBtn" class="px-3 py-1.5 rounded-lg bg-amber-400/20 text-amber-300 text-xs font-bold hover:bg-amber-400/30 transition">Kopyala</button>
+          </div>
+          <div>
+            <button id="cancelRoomBtn" class="duo-btn duo-option px-6 py-2.5 rounded-xl text-sm font-bold">Otağı bağla</button>
+          </div>
+        </div>
+
+        <!-- Active Match UI -->
+        <div id="vsActiveBox" class="hidden">
+          <!-- Players Scoreboard Bar -->
+          <div class="grid grid-cols-3 items-center gap-2 sm:gap-4 mb-4 glass rounded-3xl p-3 sm:p-4">
+            <!-- Player 1 (Host) -->
+            <div id="vsP1Card" class="flex items-center gap-2 sm:gap-3 rounded-2xl p-2 transition">
+              <img id="vsP1Avatar" src="" class="w-10 h-10 sm:w-12 sm:h-12 rounded-xl object-cover border-2 border-sky-400 shrink-0" />
+              <div class="min-w-0">
+                <div id="vsP1Name" class="text-xs sm:text-sm font-extrabold text-white truncate">Oyunçu 1</div>
+                <div id="vsP1Score" class="text-xl sm:text-2xl font-black text-sky-400 leading-none mt-0.5">0</div>
+              </div>
+            </div>
+
+            <!-- Center Round & Timer -->
+            <div class="text-center">
+              <div id="vsRoundBadge" class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400 mb-1">Sual 1/10</div>
+              <div id="vsTimerDisplay" class="inline-flex items-center justify-center w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-slate-900/90 border-2 border-amber-400/60 font-mono text-2xl font-black text-amber-400">
+                15
+              </div>
+            </div>
+
+            <!-- Player 2 (Guest) -->
+            <div id="vsP2Card" class="flex items-center justify-end gap-2 sm:gap-3 rounded-2xl p-2 text-right transition">
+              <div class="min-w-0">
+                <div id="vsP2Name" class="text-xs sm:text-sm font-extrabold text-white truncate">Oyunçu 2</div>
+                <div id="vsP2Score" class="text-xl sm:text-2xl font-black text-rose-400 leading-none mt-0.5">0</div>
+              </div>
+              <img id="vsP2Avatar" src="" class="w-10 h-10 sm:w-12 sm:h-12 rounded-xl object-cover border-2 border-rose-400 shrink-0" />
+            </div>
+          </div>
+
+          <!-- Timer Bar -->
+          <div class="h-2.5 bg-slate-800/90 rounded-full overflow-hidden mb-4 border border-white/5">
+            <div id="vsTimerBar" class="h-full bg-gradient-to-r from-[#58cc02] via-amber-400 to-rose-500 transition-all duration-200" style="width: 100%"></div>
+          </div>
+
+          <!-- Question Card -->
+          <div class="glass rounded-3xl p-5 sm:p-7 shadow-2xl mb-4">
+            <div class="flex items-center justify-between gap-2 mb-4">
+              <span id="vsUnitLabel" class="px-3 py-1 rounded-full bg-slate-700/70 text-slate-300 text-xs font-bold">VS Duel</span>
+              <span id="vsStatusPill" class="text-xs font-extrabold text-amber-300">Düyməyə birinci bas!</span>
+            </div>
+
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-white/10">
+              <div>
+                <h2 id="vsEnglishWord" class="text-3xl sm:text-4xl font-extrabold text-white tracking-tight break-words">word</h2>
+                <div id="vsPhoneticText" class="text-sky-400 font-mono text-sm sm:text-base mt-1">[wɜːd]</div>
+              </div>
+              <button id="vsSpeakBtn" class="duo-btn self-start sm:self-center flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-sky-500/20 border-2 border-sky-400/50 text-sky-300 hover:bg-sky-500/30 font-bold text-sm shadow-[0_4px_0_rgba(2,132,199,0.5)]">
+                <span>🔊</span><span>Dinlə</span>
+              </button>
+            </div>
+
+            <!-- Big Red Buzzer Area -->
+            <div id="vsBuzzerArea" class="py-8 flex flex-col items-center justify-center">
+              <button id="vsRedBuzzerBtn" class="buzzer-btn w-44 h-44 sm:w-52 sm:h-52 rounded-full flex flex-col items-center justify-center text-center p-4">
+                <span class="text-3xl sm:text-4xl mb-1">🚨</span>
+                <span class="text-xl sm:text-2xl font-black tracking-wide leading-tight">BİLDİM!<br>BAS!</span>
+              </button>
+              <div id="vsBuzzerHint" class="text-xs text-slate-400 font-semibold mt-5">
+                Kim tez bassa, cavab vermək hüququnu qazanır!
+              </div>
+            </div>
+
+            <!-- Options Grid (Shown only after buzzer is pressed by me, or revealed on round end) -->
+            <div id="vsOptionsArea" class="hidden pt-5">
+              <div id="vsTurnBanner" class="mb-3 px-4 py-2 rounded-xl text-center text-sm font-extrabold"></div>
+              <div id="vsOptionsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+            </div>
+          </div>
+
+          <div class="text-center">
+            <button id="vsLeaveMatchBtn" class="text-xs text-slate-400 hover:text-rose-400 font-semibold transition">Yarışdan çıx</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- VS RESULT SCREEN -->
+      <section id="vsResultScreen" class="hidden max-w-lg mx-auto text-center animate-fade-in">
+        <div class="glass rounded-3xl p-8 shadow-2xl border border-white/15">
+          <div id="vsResultEmoji" class="text-6xl mb-3">🏆</div>
+          <h2 id="vsResultTitle" class="text-3xl font-extrabold text-white mb-1">Qələbə!</h2>
+          <p id="vsResultSubtitle" class="text-slate-400 text-sm mb-6">Duel başa çatdı.</p>
+
+          <div class="flex items-center justify-center gap-6 mb-7">
+            <div class="flex flex-col items-center">
+              <img id="vsResP1Avatar" src="" class="w-16 h-16 rounded-2xl object-cover border-2 border-sky-400 mb-2" />
+              <div id="vsResP1Name" class="text-xs font-bold text-slate-300 max-w-[100px] truncate"></div>
+              <div id="vsResP1Score" class="text-3xl font-black text-sky-400 mt-1">0</div>
+            </div>
+            <div class="text-2xl font-black text-slate-600">VS</div>
+            <div class="flex flex-col items-center">
+              <img id="vsResP2Avatar" src="" class="w-16 h-16 rounded-2xl object-cover border-2 border-rose-400 mb-2" />
+              <div id="vsResP2Name" class="text-xs font-bold text-slate-300 max-w-[100px] truncate"></div>
+              <div id="vsResP2Score" class="text-3xl font-black text-rose-400 mt-1">0</div>
+            </div>
+          </div>
+
+          <div class="flex flex-col sm:flex-row gap-3">
+            <button id="vsRematchBtn" class="flex-1 duo-btn duo-red py-3.5 rounded-2xl font-extrabold text-base">Yenidən yarış</button>
+            <button id="vsResultHomeBtn" class="flex-1 duo-btn duo-option py-3.5 rounded-2xl font-bold text-base">Ana səhifə</button>
           </div>
         </div>
       </section>
@@ -1517,10 +1815,10 @@
     const homeScreen = document.getElementById('homeScreen');
     const quizScreen = document.getElementById('quizScreen');
     const resultScreen = document.getElementById('resultScreen');
-
-    const grade5Grid = document.getElementById('grade5Grid');
-    const grade6Grid = document.getElementById('grade6Grid');
-    const grade7Grid = document.getElementById('grade7Grid');
+    const leaderboardScreen = document.getElementById('leaderboardScreen');
+    const vsLobbyScreen = document.getElementById('vsLobbyScreen');
+    const vsMatchScreen = document.getElementById('vsMatchScreen');
+    const vsResultScreen = document.getElementById('vsResultScreen');
     const allWordsSubtitle = document.getElementById('allWordsSubtitle');
 
     const streakCountEl = document.getElementById('streakCount');
@@ -1559,7 +1857,34 @@
       homeScreen.classList.add('hidden');
       quizScreen.classList.add('hidden');
       resultScreen.classList.add('hidden');
+      leaderboardScreen.classList.add('hidden');
+      vsLobbyScreen.classList.add('hidden');
+      vsMatchScreen.classList.add('hidden');
+      vsResultScreen.classList.add('hidden');
       screen.classList.remove('hidden');
+    }
+
+    function showToast(msg, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      const el = document.createElement('div');
+      const colors = {
+        info: 'bg-slate-800 border-sky-400/50 text-sky-100',
+        success: 'bg-emerald-900/90 border-emerald-400/60 text-emerald-100',
+        error: 'bg-rose-900/90 border-rose-400/60 text-rose-100'
+      };
+      el.className = `pointer-events-auto px-4 py-3 rounded-2xl border shadow-xl text-sm font-bold animate-fade-in ${colors[type] || colors.info}`;
+      el.textContent = msg;
+      container.appendChild(el);
+      setTimeout(() => el.remove(), 3200);
+    }
+
+    function playBuzzerSound() {
+      playTone(180, 'sawtooth', 0, 0.08, 0.16);
+      playTone(220, 'square', 0.06, 0.18, 0.12);
+    }
+
+    function playTickSound() {
+      playTone(880, 'sine', 0, 0.04, 0.06);
     }
 
     // =========================================================================
@@ -1712,6 +2037,7 @@
         if (state.streak > state.maxStreak) state.maxStreak = state.streak;
         state.xp += 10;
         updateHeaderStats();
+        if (window.syncSoloWordCorrect) window.syncSoloWordCorrect(10, state.maxStreak);
 
         feedbackBar.className = 'mt-5 rounded-3xl p-4 sm:p-5 border transition-all duration-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-[#58cc02]/15 border-[#58cc02]/40';
         feedbackContent.innerHTML = `
@@ -1850,6 +2176,688 @@
     // Init
     updateHeaderStats();
     renderHome();
+  </script>
+
+  <!-- FIREBASE REAL-TIME AUTH, LEADERBOARD & 1v1 VS ARENA -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import {
+      getAuth,
+      GoogleAuthProvider,
+      signInWithPopup,
+      signInWithCustomToken,
+      signInAnonymously,
+      signOut,
+      onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import {
+      getFirestore,
+      doc,
+      getDoc,
+      setDoc,
+      updateDoc,
+      deleteDoc,
+      onSnapshot,
+      collection,
+      increment
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'wordgame-az';
+    const firebaseConfig = typeof __firebase_config !== 'undefined'
+      ? JSON.parse(__firebase_config)
+      : { apiKey: "demo-key", authDomain: "demo.firebaseapp.com", projectId: "demo-project" };
+
+    let app, db, auth;
+    try {
+      app = initializeApp(firebaseConfig);
+      db = getFirestore(app);
+      auth = getAuth(app);
+    } catch (e) {
+      console.warn('Firebase init warning:', e);
+    }
+
+    const defaultAvatar = 'https://placehold.co/80x80/1e293b/38bdf8?text=U';
+    let currentUser = null;
+    let lbUnsub = null;
+    let roomsUnsub = null;
+    let activeRoomUnsub = null;
+    let activeRoomId = null;
+    let activeRoomData = null;
+    let vsTimerInterval = null;
+    let lastRoundKey = '';
+
+    const lbColRef = () => collection(db, 'artifacts', appId, 'public', 'data', 'leaderboard');
+    const lbDocRef = (uid) => doc(db, 'artifacts', appId, 'public', 'data', 'leaderboard', uid);
+    const roomsColRef = () => collection(db, 'artifacts', appId, 'public', 'data', 'vs_rooms');
+    const roomDocRef = (code) => doc(db, 'artifacts', appId, 'public', 'data', 'vs_rooms', code);
+
+    // Populate VS Unit Select
+    const vsUnitSelect = document.getElementById('vsUnitSelect');
+    if (vsUnitSelect) {
+      UNITS.forEach(u => {
+        const opt = document.createElement('option');
+        opt.value = u.id;
+        opt.textContent = `Grade ${u.grade} • ${u.unit}: ${u.title}`;
+        vsUnitSelect.appendChild(opt);
+      });
+    }
+
+    // Auth init (Custom token priority -> anonymous fallback)
+    async function initAuth() {
+      if (!auth) return;
+      try {
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          await signInWithCustomToken(auth, __initial_auth_token);
+        } else if (!auth.currentUser) {
+          await signInAnonymously(auth);
+        }
+      } catch (e) {
+        console.warn('Auth init fallback error:', e);
+      }
+    }
+
+    function updateAuthUI(user) {
+      const loginBtn = document.getElementById('googleLoginBtn');
+      const profilePill = document.getElementById('userProfilePill');
+      const avatarImg = document.getElementById('userAvatarImg');
+      const nameEl = document.getElementById('userDisplayName');
+      const lbPrompt = document.getElementById('lbLoginPrompt');
+
+      const isRealGoogle = user && !user.isAnonymous;
+      if (isRealGoogle) {
+        loginBtn.classList.add('hidden');
+        profilePill.classList.remove('hidden');
+        avatarImg.src = user.photoURL || defaultAvatar;
+        avatarImg.onerror = () => { avatarImg.src = defaultAvatar; };
+        nameEl.textContent = user.displayName || user.email || 'Oyunçu';
+        if (lbPrompt) lbPrompt.classList.add('hidden');
+      } else {
+        loginBtn.classList.remove('hidden');
+        profilePill.classList.add('hidden');
+        if (lbPrompt) lbPrompt.classList.remove('hidden');
+      }
+    }
+
+    async function handleGoogleLogin() {
+      if (!auth) {
+        showToast('Firebase bağlantısı qurulmayıb.', 'error');
+        return;
+      }
+      try {
+        const provider = new GoogleAuthProvider();
+        const result = await signInWithPopup(auth, provider);
+        const u = result.user;
+        await setDoc(lbDocRef(u.uid), {
+          uid: u.uid,
+          name: u.displayName || u.email?.split('@')[0] || 'Oyunçu',
+          photoURL: u.photoURL || defaultAvatar,
+          updatedAt: Date.now()
+        }, { merge: true });
+        showToast(`Xoş gəldiniz, ${u.displayName || 'Oyunçu'}!`, 'success');
+      } catch (e) {
+        showToast('Google girişi ləğv edildi və ya mümkün olmadı.', 'error');
+      }
+    }
+
+    async function handleLogout() {
+      if (!auth) return;
+      try {
+        await signOut(auth);
+        await signInAnonymously(auth);
+        showToast('Hesabdan çıxış edildi.', 'info');
+      } catch (e) {}
+    }
+
+    document.getElementById('googleLoginBtn').addEventListener('click', handleGoogleLogin);
+    document.getElementById('lbPromptLoginBtn').addEventListener('click', handleGoogleLogin);
+    document.getElementById('logoutBtn').addEventListener('click', handleLogout);
+
+    if (auth) {
+      onAuthStateChanged(auth, (user) => {
+        currentUser = user;
+        updateAuthUI(user);
+      });
+      initAuth();
+    }
+
+    // Sync solo correct answers to Firestore leaderboard
+    window.syncSoloWordCorrect = async function(xpGain = 10, currentBestStreak = 0) {
+      if (!db || !currentUser || currentUser.isAnonymous) return;
+      try {
+        const ref = lbDocRef(currentUser.uid);
+        const snap = await getDoc(ref);
+        const existingStreak = snap.exists() ? (snap.data().bestStreak || 0) : 0;
+        await setDoc(ref, {
+          uid: currentUser.uid,
+          name: currentUser.displayName || currentUser.email?.split('@')[0] || 'Oyunçu',
+          photoURL: currentUser.photoURL || defaultAvatar,
+          xp: increment(xpGain),
+          wordsKnown: increment(1),
+          bestStreak: Math.max(existingStreak, currentBestStreak),
+          updatedAt: Date.now()
+        }, { merge: true });
+      } catch (e) {}
+    };
+
+    // =========================================================================
+    // LIVE LEADERBOARD ("CANLI LÖVHƏ")
+    // =========================================================================
+    function startLeaderboardListener() {
+      if (!db || !currentUser) return;
+      if (lbUnsub) lbUnsub();
+      lbUnsub = onSnapshot(lbColRef(), (snap) => {
+        const list = [];
+        snap.forEach(d => list.push({ id: d.id, ...d.data() }));
+        list.sort((a, b) => (b.wordsKnown || 0) - (a.wordsKnown || 0) || (b.xp || 0) - (a.xp || 0));
+        renderLeaderboard(list);
+      }, (err) => {
+        console.warn('Leaderboard error:', err);
+      });
+    }
+
+    function renderLeaderboard(players) {
+      const container = document.getElementById('leaderboardList');
+      if (!players.length) {
+        container.innerHTML = `<div class="p-8 text-center text-slate-400 text-sm">Hələ heç bir oyunçu yoxdur. İlk siz olun!</div>`;
+        return;
+      }
+      container.innerHTML = players.map((p, idx) => {
+        const rank = idx + 1;
+        let rankBadge = `<span class="text-slate-400 font-extrabold text-sm">${rank}</span>`;
+        if (rank === 1) rankBadge = `<span class="inline-flex items-center justify-center w-7 h-7 rounded-full bg-amber-400 text-slate-900 font-black text-xs shadow">1</span>`;
+        else if (rank === 2) rankBadge = `<span class="inline-flex items-center justify-center w-7 h-7 rounded-full bg-slate-300 text-slate-900 font-black text-xs shadow">2</span>`;
+        else if (rank === 3) rankBadge = `<span class="inline-flex items-center justify-center w-7 h-7 rounded-full bg-amber-700 text-amber-100 font-black text-xs shadow">3</span>`;
+
+        const isMe = currentUser && p.uid === currentUser.uid;
+        return `
+          <div class="grid grid-cols-12 items-center px-4 sm:px-6 py-3.5 ${isMe ? 'bg-[#58cc02]/10' : 'hover:bg-white/5'} transition">
+            <div class="col-span-2 sm:col-span-1">${rankBadge}</div>
+            <div class="col-span-5 sm:col-span-6 flex items-center gap-2.5 min-w-0">
+              <img src="${p.photoURL || defaultAvatar}" onerror="this.src='${defaultAvatar}'" class="w-9 h-9 rounded-xl object-cover border border-white/15 shrink-0" />
+              <div class="truncate font-bold text-sm text-white">${p.name || 'Oyunçu'}${isMe ? ' <span class="text-[10px] text-[#7ae829]">(Siz)</span>' : ''}</div>
+            </div>
+            <div class="col-span-3 sm:col-span-3 text-center font-extrabold text-emerald-400 text-sm">${p.wordsKnown || 0}</div>
+            <div class="col-span-2 text-right font-extrabold text-sky-400 text-sm">${p.xp || 0}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    document.getElementById('openLeaderboardBtn').addEventListener('click', () => {
+      playClickSound();
+      showScreen(leaderboardScreen);
+      startLeaderboardListener();
+    });
+    document.getElementById('lbBackBtn').addEventListener('click', () => {
+      playClickSound();
+      showScreen(homeScreen);
+    });
+
+    // =========================================================================
+    // VS ARENA (1v1 WITH RED BUZZER BUTTON & 15s / 7s TIMER)
+    // =========================================================================
+    function getPlayerMeta() {
+      if (!currentUser) {
+        return { uid: 'guest-' + Math.random().toString(36).slice(2, 7), name: 'Qonaq', photoURL: defaultAvatar };
+      }
+      return {
+        uid: currentUser.uid,
+        name: (!currentUser.isAnonymous && currentUser.displayName) ? currentUser.displayName : ('Oyunçu ' + currentUser.uid.slice(0, 4)),
+        photoURL: (!currentUser.isAnonymous && currentUser.photoURL) ? currentUser.photoURL : defaultAvatar
+      };
+    }
+
+    function generateRoomCode() {
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      let code = '';
+      for (let i = 0; i < 4; i++) code += chars[Math.floor(Math.random() * chars.length)];
+      return code;
+    }
+
+    function buildVsQuestions(unitId) {
+      let pool = unitId === 'all'
+        ? [...ALL_WORDS]
+        : (UNITS.find(u => u.id === unitId)?.words || ALL_WORDS).map(w => ({
+            ...w,
+            unitLabel: `Grade ${UNITS.find(u => u.id === unitId).grade} • ${UNITS.find(u => u.id === unitId).unit}`
+          }));
+      const picked = shuffle(pool).slice(0, 10);
+      return picked.map(q => {
+        const distractors = [];
+        for (const item of shuffle(ALL_WORDS)) {
+          if (item.az.toLowerCase() !== q.az.toLowerCase() && !distractors.some(d => d.az.toLowerCase() === item.az.toLowerCase())) {
+            distractors.push(item.az);
+          }
+          if (distractors.length === 3) break;
+        }
+        const options = shuffle([q.az, ...distractors]);
+        return {
+          en: q.en,
+          tr: q.tr,
+          az: q.az,
+          unitLabel: q.unitLabel || 'VS Duel',
+          options,
+          correctIndex: options.indexOf(q.az)
+        };
+      });
+    }
+
+    function startOpenRoomsListener() {
+      if (!db || !currentUser) return;
+      if (roomsUnsub) roomsUnsub();
+      roomsUnsub = onSnapshot(roomsColRef(), (snap) => {
+        const rooms = [];
+        snap.forEach(d => {
+          const data = d.data();
+          if (data.status === 'waiting') rooms.push({ id: d.id, ...data });
+        });
+        const container = document.getElementById('openRoomsList');
+        if (!rooms.length) {
+          container.innerHTML = `<div class="col-span-full text-center text-sm text-slate-400 py-4">Hazırda açıq otaq yoxdur. Yeni otaq yaradın!</div>`;
+          return;
+        }
+        container.innerHTML = rooms.map(r => `
+          <button data-join-code="${r.id}" class="duo-card rounded-2xl p-3.5 flex items-center justify-between gap-3 text-left w-full">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <img src="${r.host?.photoURL || defaultAvatar}" onerror="this.src='${defaultAvatar}'" class="w-9 h-9 rounded-xl object-cover shrink-0" />
+              <div class="min-w-0">
+                <div class="text-sm font-bold text-white truncate">${r.host?.name || 'Oyunçu'}</div>
+                <div class="text-[11px] font-mono text-amber-400 font-bold">Kod: ${r.id}</div>
+              </div>
+            </div>
+            <span class="px-3 py-1 rounded-xl bg-rose-500 text-white text-xs font-extrabold shrink-0">Qoşul</span>
+          </button>
+        `).join('');
+        container.querySelectorAll('[data-join-code]').forEach(btn => {
+          btn.addEventListener('click', () => joinRoom(btn.dataset.joinCode));
+        });
+      }, (err) => console.warn('Rooms error:', err));
+    }
+
+    async function createRoom() {
+      if (!db || !currentUser) {
+        showToast('Firebase hazır deyil, zəhmət olmasa gözləyin.', 'error');
+        return;
+      }
+      const code = generateRoomCode();
+      const me = getPlayerMeta();
+      const unitId = document.getElementById('vsUnitSelect').value || 'all';
+      const questions = buildVsQuestions(unitId);
+
+      try {
+        await setDoc(roomDocRef(code), {
+          code,
+          status: 'waiting',
+          unitId,
+          host: me,
+          guest: null,
+          hostScore: 0,
+          guestScore: 0,
+          questions,
+          currentIndex: 0,
+          buzzerUid: null,
+          roundStartAt: Date.now(),
+          buzzerAt: null,
+          roundLocked: false,
+          lastFeedback: null,
+          createdAt: Date.now()
+        });
+        showToast(`Otaq yaradıldı! Kod: ${code}`, 'success');
+        enterRoom(code);
+      } catch (e) {
+        showToast('Otaq yaratmaq mümkün olmadı.', 'error');
+      }
+    }
+
+    async function joinRoom(rawCode) {
+      const code = (rawCode || '').trim().toUpperCase();
+      if (code.length !== 4) {
+        showToast('4 simvollu otaq kodunu daxil edin.', 'error');
+        return;
+      }
+      try {
+        const snap = await getDoc(roomDocRef(code));
+        if (!snap.exists()) {
+          showToast('Bu kodda otaq tapılmadı.', 'error');
+          return;
+        }
+        const data = snap.data();
+        if (data.status !== 'waiting') {
+          showToast('Bu otaqda artıq oyun başlayıb.', 'error');
+          return;
+        }
+        const me = getPlayerMeta();
+        if (data.host?.uid === me.uid) {
+          enterRoom(code);
+          return;
+        }
+        await updateDoc(roomDocRef(code), {
+          guest: me,
+          status: 'playing',
+          roundStartAt: Date.now(),
+          buzzerUid: null,
+          buzzerAt: null,
+          roundLocked: false,
+          lastFeedback: null
+        });
+        enterRoom(code);
+      } catch (e) {
+        showToast('Otağa qoşulmaq mümkün olmadı.', 'error');
+      }
+    }
+
+    function enterRoom(code) {
+      activeRoomId = code;
+      lastRoundKey = '';
+      showScreen(vsMatchScreen);
+      if (activeRoomUnsub) activeRoomUnsub();
+      activeRoomUnsub = onSnapshot(roomDocRef(code), (snap) => {
+        if (!snap.exists()) {
+          leaveRoomLocal();
+          showScreen(vsLobbyScreen);
+          showToast('Otaq bağlandı.', 'info');
+          return;
+        }
+        activeRoomData = snap.data();
+        renderVsRoom(activeRoomData);
+      }, (err) => console.warn('Active room error:', err));
+    }
+
+    function leaveRoomLocal() {
+      if (activeRoomUnsub) { activeRoomUnsub(); activeRoomUnsub = null; }
+      if (vsTimerInterval) { clearInterval(vsTimerInterval); vsTimerInterval = null; }
+      activeRoomId = null;
+      activeRoomData = null;
+    }
+
+    function renderVsRoom(room) {
+      const waitingBox = document.getElementById('vsWaitingBox');
+      const activeBox = document.getElementById('vsActiveBox');
+
+      if (room.status === 'waiting') {
+        waitingBox.classList.remove('hidden');
+        activeBox.classList.add('hidden');
+        document.getElementById('vsWaitingCode').textContent = room.code;
+        return;
+      }
+
+      if (room.status === 'finished') {
+        if (vsTimerInterval) { clearInterval(vsTimerInterval); vsTimerInterval = null; }
+        showVsResult(room);
+        return;
+      }
+
+      waitingBox.classList.add('hidden');
+      activeBox.classList.remove('hidden');
+
+      const meUid = getPlayerMeta().uid;
+      const isHost = room.host?.uid === meUid;
+      const q = room.questions[room.currentIndex];
+      if (!q) return;
+
+      // Update scoreboard
+      document.getElementById('vsP1Avatar').src = room.host?.photoURL || defaultAvatar;
+      document.getElementById('vsP1Name').textContent = room.host?.name || 'Oyunçu 1';
+      document.getElementById('vsP1Score').textContent = room.hostScore || 0;
+
+      document.getElementById('vsP2Avatar').src = room.guest?.photoURL || defaultAvatar;
+      document.getElementById('vsP2Name').textContent = room.guest?.name || 'Oyunçu 2';
+      document.getElementById('vsP2Score').textContent = room.guestScore || 0;
+
+      document.getElementById('vsRoundBadge').textContent = `Sual ${room.currentIndex + 1}/${room.questions.length}`;
+      document.getElementById('vsUnitLabel').textContent = q.unitLabel || 'VS Duel';
+      document.getElementById('vsEnglishWord').textContent = q.en;
+      document.getElementById('vsPhoneticText').textContent = q.tr;
+
+      const buzzerArea = document.getElementById('vsBuzzerArea');
+      const optionsArea = document.getElementById('vsOptionsArea');
+      const redBtn = document.getElementById('vsRedBuzzerBtn');
+      const turnBanner = document.getElementById('vsTurnBanner');
+      const optionsGrid = document.getElementById('vsOptionsGrid');
+      const statusPill = document.getElementById('vsStatusPill');
+
+      const roundKey = `${room.currentIndex}-${room.buzzerUid || 'none'}-${room.roundLocked ? 'lock' : 'open'}`;
+      if (room.buzzerUid && roundKey !== lastRoundKey && !room.roundLocked) {
+        playBuzzerSound();
+      }
+      lastRoundKey = roundKey;
+
+      if (room.roundLocked && room.lastFeedback) {
+        buzzerArea.classList.add('hidden');
+        optionsArea.classList.remove('hidden');
+        statusPill.textContent = 'Növbəti sual yüklənir...';
+        turnBanner.className = 'mb-3 px-4 py-2 rounded-xl text-center text-sm font-extrabold bg-amber-500/20 border border-amber-400/40 text-amber-200';
+        turnBanner.textContent = room.lastFeedback;
+        optionsGrid.innerHTML = q.options.map((opt, idx) => {
+          const isCorrect = idx === q.correctIndex;
+          return `<div class="rounded-2xl p-3.5 text-sm sm:text-base font-bold border-2 ${isCorrect ? 'bg-[#58cc02]/25 border-[#58cc02] text-lime-200' : 'bg-slate-800/60 border-white/10 text-slate-400'}">${opt}</div>`;
+        }).join('');
+      } else if (!room.buzzerUid) {
+        buzzerArea.classList.remove('hidden');
+        optionsArea.classList.add('hidden');
+        redBtn.disabled = false;
+        statusPill.textContent = 'Düyməyə birinci bas!';
+      } else {
+        const iBuzzed = room.buzzerUid === meUid;
+        buzzerArea.classList.add('hidden');
+        optionsArea.classList.remove('hidden');
+        if (iBuzzed) {
+          statusPill.textContent = 'Sənin növbən! (7 san)';
+          turnBanner.className = 'mb-3 px-4 py-2 rounded-xl text-center text-sm font-extrabold bg-[#58cc02]/20 border border-[#58cc02]/40 text-[#89e219]';
+          turnBanner.textContent = '⚡ Birinci sən basdın! Düzgün tərcüməni seç:';
+          optionsGrid.innerHTML = q.options.map((opt, idx) => `
+            <button data-vs-opt="${idx}" class="duo-btn duo-option rounded-2xl p-3.5 text-left font-bold text-sm sm:text-base w-full">${idx + 1}. ${opt}</button>
+          `).join('');
+          optionsGrid.querySelectorAll('[data-vs-opt]').forEach(btn => {
+            btn.addEventListener('click', () => submitVsAnswer(Number(btn.dataset.vsOpt)));
+          });
+        } else {
+          const oppName = isHost ? (room.guest?.name || 'Rəqib') : (room.host?.name || 'Rəqib');
+          statusPill.textContent = `${oppName} cavab verir...`;
+          turnBanner.className = 'mb-3 px-4 py-2 rounded-xl text-center text-sm font-extrabold bg-rose-500/20 border border-rose-400/40 text-rose-200';
+          turnBanner.textContent = `🚨 ${oppName} düyməyə birinci basdı! Gözləyin...`;
+          optionsGrid.innerHTML = q.options.map((opt, idx) => `
+            <div class="rounded-2xl p-3.5 text-sm sm:text-base font-semibold bg-slate-800/50 border border-white/10 text-slate-400 opacity-60">${idx + 1}. ${opt}</div>
+          `).join('');
+        }
+      }
+
+      // Countdown Timer (15s buzzer phase, 7s answer phase)
+      if (vsTimerInterval) clearInterval(vsTimerInterval);
+      const timerDisplay = document.getElementById('vsTimerDisplay');
+      const timerBar = document.getElementById('vsTimerBar');
+
+      vsTimerInterval = setInterval(() => {
+        if (!activeRoomData || activeRoomData.status !== 'playing' || activeRoomData.roundLocked) return;
+        const limit = activeRoomData.buzzerUid ? 7 : 15;
+        const start = activeRoomData.buzzerUid ? (activeRoomData.buzzerAt || Date.now()) : (activeRoomData.roundStartAt || Date.now());
+        const elapsed = (Date.now() - start) / 1000;
+        const remaining = Math.max(0, Math.ceil(limit - elapsed));
+        timerDisplay.textContent = remaining;
+        timerBar.style.width = `${Math.max(0, ((limit - elapsed) / limit) * 100)}%`;
+
+        if (remaining <= 3 && remaining > 0) {
+          timerDisplay.classList.add('border-rose-500', 'text-rose-400', 'animate-pulse');
+          playTickSound();
+        } else {
+          timerDisplay.classList.remove('border-rose-500', 'text-rose-400', 'animate-pulse');
+        }
+
+        if (elapsed >= limit && isHost) {
+          handleVsTimeout();
+        }
+      }, 250);
+    }
+
+    async function handleBuzzerHit() {
+      if (!activeRoomId || !activeRoomData || activeRoomData.buzzerUid || activeRoomData.roundLocked) return;
+      playBuzzerSound();
+      const meUid = getPlayerMeta().uid;
+      try {
+        await updateDoc(roomDocRef(activeRoomId), {
+          buzzerUid: meUid,
+          buzzerAt: Date.now()
+        });
+      } catch (e) {}
+    }
+
+    async function submitVsAnswer(selectedIdx) {
+      if (!activeRoomId || !activeRoomData || activeRoomData.roundLocked) return;
+      const room = activeRoomData;
+      const q = room.questions[room.currentIndex];
+      const me = getPlayerMeta();
+      if (room.buzzerUid !== me.uid) return;
+
+      const isCorrect = selectedIdx === q.correctIndex;
+      const isHost = room.host?.uid === me.uid;
+      let hostScore = room.hostScore || 0;
+      let guestScore = room.guestScore || 0;
+      let msg = '';
+
+      if (isCorrect) {
+        playCorrectSound();
+        if (isHost) hostScore++; else guestScore++;
+        msg = `✅ ${me.name} düzgün tapdı! (+1 xal)`;
+        if (window.syncSoloWordCorrect) window.syncSoloWordCorrect(15, 1);
+      } else {
+        playWrongSound();
+        if (isHost) guestScore++; else hostScore++;
+        msg = `❌ ${me.name} səhv etdi! Xal rəqibə keçdi.`;
+      }
+
+      await updateDoc(roomDocRef(activeRoomId), {
+        hostScore,
+        guestScore,
+        roundLocked: true,
+        lastFeedback: msg
+      });
+
+      setTimeout(() => advanceVsRound(), 2000);
+    }
+
+    async function handleVsTimeout() {
+      if (!activeRoomId || !activeRoomData || activeRoomData.roundLocked) return;
+      const room = activeRoomData;
+      let hostScore = room.hostScore || 0;
+      let guestScore = room.guestScore || 0;
+      let msg = '';
+
+      if (room.buzzerUid) {
+        const buzzerIsHost = room.buzzerUid === room.host?.uid;
+        if (buzzerIsHost) guestScore++; else hostScore++;
+        msg = '⏰ 7 saniyə bitdi! Xal rəqibə verildi.';
+      } else {
+        msg = '⏰ 15 saniyə bitdi! Heç kim düyməyə basmadı.';
+      }
+
+      await updateDoc(roomDocRef(activeRoomId), {
+        hostScore,
+        guestScore,
+        roundLocked: true,
+        lastFeedback: msg
+      });
+
+      setTimeout(() => advanceVsRound(), 2000);
+    }
+
+    async function advanceVsRound() {
+      if (!activeRoomId || !activeRoomData) return;
+      const nextIdx = activeRoomData.currentIndex + 1;
+      if (nextIdx >= activeRoomData.questions.length) {
+        await updateDoc(roomDocRef(activeRoomId), { status: 'finished', roundLocked: true });
+      } else {
+        await updateDoc(roomDocRef(activeRoomId), {
+          currentIndex: nextIdx,
+          buzzerUid: null,
+          buzzerAt: null,
+          roundStartAt: Date.now(),
+          roundLocked: false,
+          lastFeedback: null
+        });
+      }
+    }
+
+    function showVsResult(room) {
+      showScreen(vsResultScreen);
+      const hScore = room.hostScore || 0;
+      const gScore = room.guestScore || 0;
+      document.getElementById('vsResP1Avatar').src = room.host?.photoURL || defaultAvatar;
+      document.getElementById('vsResP1Name').textContent = room.host?.name || 'Oyunçu 1';
+      document.getElementById('vsResP1Score').textContent = hScore;
+      document.getElementById('vsResP2Avatar').src = room.guest?.photoURL || defaultAvatar;
+      document.getElementById('vsResP2Name').textContent = room.guest?.name || 'Oyunçu 2';
+      document.getElementById('vsResP2Score').textContent = gScore;
+
+      const meUid = getPlayerMeta().uid;
+      const isHost = room.host?.uid === meUid;
+      const titleEl = document.getElementById('vsResultTitle');
+      const emojiEl = document.getElementById('vsResultEmoji');
+      const subEl = document.getElementById('vsResultSubtitle');
+
+      if (hScore === gScore) {
+        emojiEl.textContent = '🤝';
+        titleEl.textContent = 'Bərabərə!';
+        subEl.textContent = 'Hər iki oyunçu əla mübarizə apardı!';
+      } else if ((isHost && hScore > gScore) || (!isHost && gScore > hScore)) {
+        emojiEl.textContent = '🏆';
+        titleEl.textContent = 'Qalib sizsiniz!';
+        subEl.textContent = 'Əla sürət və bilik göstərdiniz!';
+        playFinishSound();
+      } else {
+        emojiEl.textContent = '🥈';
+        titleEl.textContent = 'Məğlub oldunuz';
+        subEl.textContent = 'Növbəti dueldə revanş alın!';
+      }
+    }
+
+    // VS Arena Event Listeners
+    document.getElementById('openVsArenaBtn').addEventListener('click', () => {
+      playClickSound();
+      showScreen(vsLobbyScreen);
+      startOpenRoomsListener();
+    });
+    document.getElementById('vsLobbyBackBtn').addEventListener('click', () => {
+      playClickSound();
+      showScreen(homeScreen);
+    });
+    document.getElementById('createRoomBtn').addEventListener('click', createRoom);
+    document.getElementById('joinRoomBtn').addEventListener('click', () => joinRoom(document.getElementById('joinRoomInput').value));
+    document.getElementById('vsRedBuzzerBtn').addEventListener('click', handleBuzzerHit);
+    document.getElementById('vsSpeakBtn').addEventListener('click', () => {
+      const q = activeRoomData?.questions?.[activeRoomData.currentIndex];
+      if (q) speakWord(q.en);
+    });
+    document.getElementById('copyRoomCodeBtn').addEventListener('click', () => {
+      const code = document.getElementById('vsWaitingCode').textContent;
+      const ta = document.createElement('textarea');
+      ta.value = code;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      ta.remove();
+      showToast('Kod kopyalandı: ' + code, 'success');
+    });
+    document.getElementById('cancelRoomBtn').addEventListener('click', async () => {
+      const code = activeRoomId;
+      leaveRoomLocal();
+      if (code && db) {
+        try { await deleteDoc(roomDocRef(code)); } catch (e) {}
+      }
+      showScreen(vsLobbyScreen);
+    });
+    document.getElementById('vsLeaveMatchBtn').addEventListener('click', () => {
+      leaveRoomLocal();
+      showScreen(vsLobbyScreen);
+    });
+    document.getElementById('vsRematchBtn').addEventListener('click', () => {
+      leaveRoomLocal();
+      showScreen(vsLobbyScreen);
+      startOpenRoomsListener();
+    });
+    document.getElementById('vsResultHomeBtn').addEventListener('click', () => {
+      leaveRoomLocal();
+      showScreen(homeScreen);
+    });
   </script>
 </body>
 </html>
