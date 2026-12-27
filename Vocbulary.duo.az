@@ -1,0 +1,1855 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WordGame — İngilis-Azərbaycan Lüğət Oyunu</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: radial-gradient(circle at 20% 0%, #1b2845 0%, #0f172a 45%, #090d16 100%);
+      color: #f8fafc;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* Glassmorphism panels */
+    .glass {
+      background: rgba(30, 41, 59, 0.55);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    /* Duolingo-style 3D tactile buttons */
+    .duo-btn {
+      position: relative;
+      transition: transform 0.1s ease, box-shadow 0.1s ease, background-color 0.2s ease, border-color 0.2s ease;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .duo-btn:active:not(:disabled) {
+      transform: translateY(3px);
+    }
+
+    .duo-green {
+      background: linear-gradient(180deg, #58cc02 0%, #46a302 100%);
+      box-shadow: 0 5px 0 #367d02, 0 8px 20px rgba(88, 204, 2, 0.28);
+      color: #ffffff;
+    }
+    .duo-green:hover:not(:disabled) {
+      filter: brightness(1.06);
+    }
+    .duo-green:active:not(:disabled) {
+      box-shadow: 0 2px 0 #367d02;
+    }
+
+    .duo-red {
+      background: linear-gradient(180deg, #ff4b4b 0%, #ea2b2b 100%);
+      box-shadow: 0 5px 0 #b81f1f, 0 8px 20px rgba(255, 75, 75, 0.25);
+      color: #ffffff;
+    }
+    .duo-red:active:not(:disabled) {
+      box-shadow: 0 2px 0 #b81f1f;
+    }
+
+    .duo-option {
+      background: rgba(30, 41, 59, 0.85);
+      border: 2px solid rgba(148, 163, 184, 0.22);
+      box-shadow: 0 4px 0 rgba(15, 23, 42, 0.9);
+      color: #f1f5f9;
+    }
+    .duo-option:hover:not(:disabled) {
+      background: rgba(51, 65, 85, 0.9);
+      border-color: rgba(56, 189, 248, 0.55);
+    }
+    .duo-option.selected {
+      background: rgba(14, 165, 233, 0.18);
+      border-color: #38bdf8;
+      box-shadow: 0 4px 0 #0284c7;
+      color: #e0f2fe;
+    }
+    .duo-option.correct {
+      background: rgba(88, 204, 2, 0.22);
+      border-color: #58cc02;
+      box-shadow: 0 4px 0 #367d02;
+      color: #d9f99d;
+    }
+    .duo-option.wrong {
+      background: rgba(255, 75, 75, 0.2);
+      border-color: #ff4b4b;
+      box-shadow: 0 4px 0 #b81f1f;
+      color: #fecaca;
+    }
+
+    .duo-card {
+      background: rgba(30, 41, 59, 0.72);
+      border: 1.5px solid rgba(255, 255, 255, 0.08);
+      box-shadow: 0 5px 0 rgba(15, 23, 42, 0.85);
+      transition: transform 0.15s ease, border-color 0.2s ease, box-shadow 0.15s ease, background 0.2s ease;
+    }
+    .duo-card:hover {
+      transform: translateY(-2px);
+      border-color: rgba(88, 204, 2, 0.55);
+      background: rgba(39, 53, 76, 0.82);
+    }
+    .duo-card:active {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 rgba(15, 23, 42, 0.85);
+    }
+
+    /* Animations */
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(16px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-6px); }
+      40%, 80% { transform: translateX(6px); }
+    }
+    @keyframes pop {
+      0% { transform: scale(0.95); }
+      50% { transform: scale(1.06); }
+      100% { transform: scale(1); }
+    }
+    .animate-fade-in { animation: fadeInUp 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+    .animate-shake { animation: shake 0.35s ease; }
+    .animate-pop { animation: pop 0.25s ease; }
+
+    /* Custom scrollbar */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #0f172a; }
+    ::-webkit-scrollbar-thumb { background: #334155; border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #475569; }
+  </style>
+</head>
+<body class="antialiased">
+  <div id="app" class="min-h-screen flex flex-col">
+
+    <!-- Top Navigation Bar -->
+    <header class="sticky top-0 z-30 glass border-b border-white/10">
+      <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+        <!-- Brand / Back -->
+        <button id="homeBtn" class="flex items-center gap-2.5 text-left group focus:outline-none">
+          <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-[#58cc02] to-[#2e8b00] flex items-center justify-center shadow-lg shadow-[#58cc02]/25 group-hover:scale-105 transition">
+            <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+            </svg>
+          </div>
+          <div>
+            <div class="font-extrabold text-base sm:text-lg tracking-tight leading-none text-white">Word<span class="text-[#58cc02]">Game</span></div>
+            <div class="text-[11px] text-slate-400 font-medium mt-0.5 hidden sm:block">5, 6 və 7-ci sinif lüğət oyunu</div>
+          </div>
+        </button>
+
+        <!-- Stats Pills -->
+        <div class="flex items-center gap-2 sm:gap-3">
+          <!-- Sound Toggle -->
+          <button id="soundToggle" title="Səsi aç/bağla" class="w-9 h-9 rounded-xl bg-slate-800/80 border border-white/10 flex items-center justify-center text-slate-200 hover:bg-slate-700/80 transition">
+            <svg id="soundOnIcon" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/>
+            </svg>
+            <svg id="soundOffIcon" class="w-5 h-5 hidden text-slate-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/>
+              <path stroke-linecap="round" stroke-linejoin="round" d="M17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2"/>
+            </svg>
+          </button>
+
+          <!-- Streak -->
+          <div class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-500/15 border border-amber-500/25 text-amber-400 font-bold text-sm" title="Ardıcıllıq (Streak)">
+            <span>🔥</span>
+            <span id="streakCount">0</span>
+          </div>
+
+          <!-- XP -->
+          <div class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-sky-500/15 border border-sky-500/25 text-sky-400 font-bold text-sm" title="XP Xalı">
+            <span>⚡</span>
+            <span id="xpCount">0</span>
+          </div>
+
+          <!-- Hearts -->
+          <div class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-rose-500/15 border border-rose-500/25 text-rose-400 font-bold text-sm" title="Ürəklər (Can)">
+            <span>❤️</span>
+            <span id="heartsCount">5</span>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- MAIN CONTENT -->
+    <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-6 sm:py-8">
+
+      <!-- HOME SCREEN (Unit Selector) -->
+      <section id="homeScreen" class="animate-fade-in">
+        <div class="text-center max-w-2xl mx-auto mb-8">
+          <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#58cc02]/15 border border-[#58cc02]/30 text-[#7ae829] text-xs font-bold uppercase tracking-wider mb-3">
+            <span>📚</span> Game Changer &amp; Shape It • 5, 6 və 7-ci Sinif
+          </div>
+          <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-white mb-3">
+            İngilis sözlərini əylənərək öyrən!
+          </h1>
+          <p class="text-slate-400 text-sm sm:text-base">
+            Bölmə seçin və ya bütün sözlərlə qarışıq yarışa başlayın. Hər düzgün cavab <span class="text-sky-400 font-semibold">+10 XP</span> qazandırır!
+          </p>
+        </div>
+
+        <!-- "Hamısı" Hero Card -->
+        <button id="startAllBtn" class="w-full mb-6 duo-btn duo-green rounded-3xl p-5 sm:p-6 flex items-center justify-between gap-4 text-left">
+          <div class="flex items-center gap-4">
+            <div class="w-14 h-14 rounded-2xl bg-white/20 flex items-center justify-center text-3xl shrink-0">🏆</div>
+            <div>
+              <div class="text-xl sm:text-2xl font-extrabold">Hamısı (Bütün sözlər)</div>
+              <div id="allWordsSubtitle" class="text-white/85 text-sm font-medium mt-0.5">Bütün bölmələrdən qarışıq suallar</div>
+            </div>
+          </div>
+          <div class="hidden sm:flex items-center gap-2 bg-white/20 px-4 py-2 rounded-2xl font-bold text-sm shrink-0">
+            <span>Başla</span>
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+          </div>
+        </button>
+
+        <!-- Grade 5 Section -->
+        <div class="mb-7">
+          <div class="flex items-center gap-2 mb-3">
+            <span class="px-2.5 py-1 rounded-lg bg-indigo-500/20 border border-indigo-500/30 text-indigo-300 text-xs font-extrabold uppercase tracking-wider">Grade 5</span>
+            <h2 class="text-lg font-bold text-slate-200">5-ci sinif bölmələri</h2>
+          </div>
+          <div id="grade5Grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5"></div>
+        </div>
+
+        <!-- Grade 6 Section -->
+        <div class="mb-7">
+          <div class="flex items-center gap-2 mb-3">
+            <span class="px-2.5 py-1 rounded-lg bg-emerald-500/20 border border-emerald-500/30 text-emerald-300 text-xs font-extrabold uppercase tracking-wider">Grade 6</span>
+            <h2 class="text-lg font-bold text-slate-200">6-cı sinif bölmələri</h2>
+          </div>
+          <div id="grade6Grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5"></div>
+        </div>
+
+        <!-- Grade 7 Section -->
+        <div>
+          <div class="flex items-center gap-2 mb-3">
+            <span class="px-2.5 py-1 rounded-lg bg-amber-500/20 border border-amber-500/30 text-amber-300 text-xs font-extrabold uppercase tracking-wider">Grade 7</span>
+            <h2 class="text-lg font-bold text-slate-200">7-ci sinif bölmələri (Shape It)</h2>
+          </div>
+          <div id="grade7Grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5"></div>
+        </div>
+      </section>
+
+      <!-- QUIZ SCREEN -->
+      <section id="quizScreen" class="hidden max-w-2xl mx-auto">
+        <!-- Progress Header -->
+        <div class="flex items-center gap-3 mb-6">
+          <button id="exitQuizBtn" title="Bölmələrə qayıt" class="w-10 h-10 rounded-xl bg-slate-800/80 border border-white/10 flex items-center justify-center text-slate-300 hover:text-white hover:bg-slate-700 transition shrink-0">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+          </button>
+          <div class="flex-1 h-4 bg-slate-800/90 rounded-full overflow-hidden border border-white/5 p-0.5">
+            <div id="progressBar" class="h-full bg-gradient-to-r from-[#58cc02] to-[#89e219] rounded-full transition-all duration-300 ease-out" style="width: 0%"></div>
+          </div>
+          <div id="progressText" class="text-xs font-bold text-slate-400 shrink-0 min-w-[44px] text-right">0/0</div>
+        </div>
+
+        <!-- Question Card -->
+        <div id="questionCard" class="glass rounded-3xl p-6 sm:p-8 shadow-2xl">
+          <div class="flex items-center justify-between gap-2 mb-5">
+            <span id="unitBadge" class="px-3 py-1 rounded-full bg-slate-700/70 text-slate-300 text-xs font-bold tracking-wide">Bölmə</span>
+            <span id="questionModeLabel" class="text-xs font-semibold text-slate-400">Tərcüməsini tapın</span>
+          </div>
+
+          <!-- Word Display + Audio -->
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-7 pb-6 border-b border-white/10">
+            <div>
+              <h2 id="englishWord" class="text-3xl sm:text-4xl font-extrabold text-white tracking-tight break-words">word</h2>
+              <div id="phoneticText" class="text-sky-400 font-mono text-sm sm:text-base mt-1.5">[wɜːd]</div>
+            </div>
+            <button id="speakBtn" class="duo-btn self-start sm:self-center flex items-center gap-2 px-4 py-3 rounded-2xl bg-sky-500/20 border-2 border-sky-400/50 text-sky-300 hover:bg-sky-500/30 font-bold text-sm shadow-[0_4px_0_rgba(2,132,199,0.5)]">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/>
+              </svg>
+              <span>Dinlə</span>
+            </button>
+          </div>
+
+          <!-- Options Grid -->
+          <div id="optionsContainer" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5"></div>
+        </div>
+
+        <!-- Bottom Feedback Bar -->
+        <div id="feedbackBar" class="mt-5 rounded-3xl p-4 sm:p-5 border transition-all duration-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-slate-900/60 border-white/10">
+          <div id="feedbackContent" class="flex items-center gap-3 min-h-[44px]">
+            <div class="text-slate-400 text-sm font-medium">Düzgün cavabı seçin (klaviatura: 1-4)</div>
+          </div>
+          <button id="checkNextBtn" disabled class="duo-btn duo-green px-7 py-3.5 rounded-2xl font-extrabold text-sm sm:text-base tracking-wide disabled:opacity-40 disabled:cursor-not-allowed disabled:shadow-none w-full sm:w-auto">
+            Yoxla
+          </button>
+        </div>
+      </section>
+
+      <!-- RESULT SCREEN -->
+      <section id="resultScreen" class="hidden max-w-lg mx-auto text-center animate-fade-in">
+        <div class="glass rounded-3xl p-8 shadow-2xl">
+          <div id="resultEmoji" class="text-6xl mb-4">🎉</div>
+          <h2 id="resultTitle" class="text-3xl font-extrabold text-white mb-2">Əla nəticə!</h2>
+          <p id="resultSubtitle" class="text-slate-400 text-sm sm:text-base mb-7">Bölməni uğurla tamamladınız.</p>
+
+          <div class="grid grid-cols-3 gap-3 mb-8">
+            <div class="bg-slate-800/80 border border-white/10 rounded-2xl p-4">
+              <div class="text-sky-400 text-2xl font-extrabold" id="resultXP">+0</div>
+              <div class="text-[11px] text-slate-400 font-bold uppercase mt-1">XP Xalı</div>
+            </div>
+            <div class="bg-slate-800/80 border border-white/10 rounded-2xl p-4">
+              <div class="text-[#58cc02] text-2xl font-extrabold" id="resultAccuracy">0%</div>
+              <div class="text-[11px] text-slate-400 font-bold uppercase mt-1">Dəqiqlik</div>
+            </div>
+            <div class="bg-slate-800/80 border border-white/10 rounded-2xl p-4">
+              <div class="text-amber-400 text-2xl font-extrabold" id="resultStreak">0</div>
+              <div class="text-[11px] text-slate-400 font-bold uppercase mt-1">Max Streak</div>
+            </div>
+          </div>
+
+          <div class="flex flex-col sm:flex-row gap-3">
+            <button id="retryBtn" class="flex-1 duo-btn duo-green py-3.5 rounded-2xl font-extrabold text-base">
+              Yenidən başla
+            </button>
+            <button id="backToUnitsBtn" class="flex-1 duo-btn duo-option py-3.5 rounded-2xl font-bold text-base">
+              Ana səhifə
+            </button>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="py-4 text-center text-xs text-slate-500">
+      Game Changer &amp; Shape It — 5, 6 və 7-ci sinif İngilis dili lüğəti • Səsli tələffüz və interaktiv test
+    </footer>
+  </div>
+
+  <script>
+    // =========================================================================
+    // WORD DATABASE (Grade 5 Units 1-8 & Grade 6 Units 1-2)
+    // =========================================================================
+    const UNITS = [
+      {
+        id: 'g5u1',
+        grade: 5,
+        unit: 'Unit 1',
+        title: 'Who Am I?',
+        azTitle: 'Mən kiməm?',
+        emoji: '🪪',
+        words: [
+          { en: 'favorite', tr: '[ˈfeɪvərɪt]', az: 'sevimli' },
+          { en: 'thing', tr: '[θɪŋ]', az: 'şey, əşya' },
+          { en: 'digital', tr: '[ˈdɪdʒɪt(ə)l]', az: 'rəqəmsal' },
+          { en: 'poster', tr: '[ˈpəʊstə]', az: 'afişa, poster' },
+          { en: 'around', tr: '[əˈraʊnd]', az: 'ətrafında' },
+          { en: 'world', tr: '[wɜːld]', az: 'dünya' },
+          { en: 'personal', tr: '[ˈpɜːs(ə)n(ə)l]', az: 'şəxsi' },
+          { en: 'important', tr: '[ɪmˈpɔːt(ə)nt]', az: 'vacib' },
+          { en: 'vocabulary', tr: '[vəˈkæbjʊləri]', az: 'söz ehtiyatı' },
+          { en: 'cell phone', tr: '[sel fəʊn]', az: 'mobil telefon' },
+          { en: 'bike', tr: '[baɪk]', az: 'velosiped' },
+          { en: 'home', tr: '[həʊm]', az: 'ev' },
+          { en: 'activity', tr: '[ækˈtɪvɪti]', az: 'fəaliyyət' },
+          { en: 'music', tr: '[ˈmjuːzɪk]', az: 'musiqi' },
+          { en: 'clothes', tr: '[kləʊðz]', az: 'geyim, paltar' },
+          { en: 'jeans', tr: '[dʒiːnz]', az: 'cins (şalvar)' },
+          { en: 'school', tr: '[skuːl]', az: 'məktəb' },
+          { en: 'uniform', tr: '[ˈjuːnɪfɔːm]', az: 'uniforma' },
+          { en: 'sports', tr: '[spɔːts]', az: 'idman' },
+          { en: 'event', tr: '[ɪˈvent]', az: 'hadisə' },
+          { en: 'name', tr: '[neɪm]', az: 'ad' },
+          { en: '... years old', tr: '[ˈjɪəz əʊld]', az: '... yaşı var' },
+          { en: 'club', tr: '[klʌb]', az: 'klub' },
+          { en: 'grade', tr: '[ɡreɪd]', az: 'sinif, qiymət' },
+          { en: 'registration', tr: '[ˌredʒɪˈstreɪʃ(ə)n]', az: 'qeydiyyat' },
+          { en: 'first name', tr: '[fɜːst neɪm]', az: 'ad' },
+          { en: 'last name', tr: '[lɑːst neɪm]', az: 'soyad' },
+          { en: 'age', tr: '[eɪdʒ]', az: 'yaş' },
+          { en: 'address', tr: '[əˈdres]', az: 'ünvan' },
+          { en: 'street', tr: '[striːt]', az: 'küçə' },
+          { en: 'phone number', tr: '[fəʊn ˈnʌmbə]', az: 'telefon nömrəsi' },
+          { en: 'how old', tr: '[haʊ əʊld]', az: 'neçə yaş' },
+          { en: 'join', tr: '[dʒɔɪn]', az: 'qoşulmaq' },
+          { en: 'teen', tr: '[tiːn]', az: 'yeniyetmə' },
+          { en: 'make friends', tr: '[meɪk frendz]', az: 'dostlaşmaq' },
+          { en: 'different', tr: '[ˈdɪf(ə)r(ə)nt]', az: 'müxtəlif' },
+          { en: 'culture', tr: '[ˈkʌltʃə]', az: 'mədəniyyət' },
+          { en: 'bilingual', tr: '[ˌbaɪˈlɪŋɡwəl]', az: 'ikidilli' },
+          { en: 'expression', tr: '[ɪkˈspreʃn]', az: 'ifadə' },
+          { en: 'competition', tr: '[ˌkɒmpɪˈtɪʃ(ə)n]', az: 'müsabiqə, yarış' },
+          { en: 'conversation', tr: '[ˌkɒnvəˈseɪʃn]', az: 'söhbət, danışıq' },
+          { en: 'presentation', tr: '[ˌprez(ə)nˈteɪʃ(ə)n]', az: 'təqdimat' }
+        ]
+      },
+      {
+        id: 'g5u2',
+        grade: 5,
+        unit: 'Unit 2',
+        title: 'English Everywhere!',
+        azTitle: 'İngilis dili hər yerdə!',
+        emoji: '🌍',
+        words: [
+          { en: 'everywhere', tr: '[ˈevriweə]', az: 'hər yerdə' },
+          { en: 'nationality', tr: '[ˌnæʃəˈnæləti]', az: 'milliyət' },
+          { en: 'communicate', tr: '[kəˈmjuːnɪkeɪt]', az: 'əlaqə saxlamaq' },
+          { en: 'pen pal', tr: '[pen pæl]', az: 'qələm dostu' },
+          { en: 'United States (US)', tr: '[juːˌnaɪtɪd ˈsteɪts]', az: 'Birləşmiş Ştatlar' },
+          { en: 'American', tr: '[əˈmerɪk(ə)n]', az: 'amerikalı' },
+          { en: 'France', tr: '[frɑːns]', az: 'Fransa' },
+          { en: 'French', tr: '[frentʃ]', az: 'fransız, fransız dili' },
+          { en: 'Spain', tr: '[speɪn]', az: 'İspaniya' },
+          { en: 'Spanish', tr: '[ˈspænɪʃ]', az: 'ispan, ispan dili' },
+          { en: 'Russia', tr: '[ˈrʌʃə]', az: 'Rusiya' },
+          { en: 'Russian', tr: '[ˈrʌʃ(ə)n]', az: 'rus, rus dili' },
+          { en: 'Mexico', tr: '[ˈmeksɪkəʊ]', az: 'Meksika' },
+          { en: 'Mexican', tr: '[ˈmeksɪkən]', az: 'meksikalı' },
+          { en: 'Brazil', tr: '[brəˈzɪl]', az: 'Braziliya' },
+          { en: 'Brazilian', tr: '[brəˈzɪljən]', az: 'braziliyalı' },
+          { en: 'United Kingdom (UK)', tr: '[juːˌnaɪtɪd ˈkɪŋdəm]', az: 'Birləşmiş Krallıq' },
+          { en: 'British', tr: '[ˈbrɪtɪʃ]', az: 'britaniyalı' },
+          { en: 'South Africa', tr: '[saʊθ ˈæfrɪkə]', az: 'Cənubi Afrika' },
+          { en: 'South African', tr: '[saʊθ ˈæfrɪk(ə)n]', az: 'Cənubi Afrikalı' },
+          { en: 'Japan', tr: '[dʒəˈpæn]', az: 'Yaponiya' },
+          { en: 'Japanese', tr: '[ˌdʒæpəˈniːz]', az: 'yapon, yapon dili' },
+          { en: 'flag', tr: '[flæɡ]', az: 'bayraq' },
+          { en: 'capital', tr: '[ˈkæpɪt(ə)l]', az: 'paytaxt, böyük' },
+          { en: 'capital letter', tr: '[ˌkæpɪt(ə)l ˈletə]', az: 'baş hərf, böyük hərf' },
+          { en: 'guess', tr: '[ɡes]', az: 'təxmin etmək' },
+          { en: 'official', tr: '[əˈfɪʃ(ə)l]', az: 'rəsmi' },
+          { en: 'represent', tr: '[ˌreprɪˈzent]', az: 'təmsil etmək' },
+          { en: 'parenthesis', tr: '[pəˈrenθəsɪs]', az: 'mötərizə' },
+          { en: 'interview', tr: '[ˈɪntəvjuː]', az: 'müsahibə aparmaq, müsahibə' },
+          { en: 'ketchup', tr: '[ˈketʃəp]', az: 'ketçup' },
+          { en: 'chocolate', tr: '[ˈtʃɒk(ə)lət]', az: 'şokolad' },
+          { en: 'pizza', tr: '[ˈpiːtsə]', az: 'pizza' },
+          { en: 'hamburger', tr: '[ˈhæmbɜːɡə(r)]', az: 'hamburger' },
+          { en: 'restaurant', tr: '[ˈrest(ə)rɒnt]', az: 'restoran' },
+          { en: 'hotel', tr: '[həʊˈtel]', az: 'otel' },
+          { en: 'taxi', tr: '[ˈtæksi]', az: 'taksi' },
+          { en: 'Portuguese', tr: '[ˌpɔːtʃʊˈɡiːz]', az: 'portuqal dili' },
+          { en: 'compare', tr: '[kəmˈpeə]', az: 'müqayisə etmək' },
+          { en: 'population', tr: '[ˌpɒpjʊˈleɪʃ(ə)n]', az: 'əhali' },
+          { en: 'native', tr: '[ˈneɪtɪv]', az: 'yerli, doğma' },
+          { en: 'native speaker', tr: '[ˈneɪtɪv ˈspiːkə]', az: 'ana dilinin daşıyıcısı' },
+          { en: 'native language', tr: '[ˈneɪtɪv ˈlæŋɡwɪdʒ]', az: 'ana dili' },
+          { en: 'introduce', tr: '[ˌɪntrəˈdjuːs]', az: 'təqdim etmək' }
+        ]
+      },
+      {
+        id: 'g5u3',
+        grade: 5,
+        unit: 'Unit 3',
+        title: "Where's Home?",
+        azTitle: 'Ev haradadır?',
+        emoji: '🏠',
+        words: [
+          { en: 'furniture', tr: '[ˈfɜːnɪtʃə]', az: 'mebel' },
+          { en: 'town', tr: '[taʊn]', az: 'şəhər (balaca)' },
+          { en: 'city', tr: '[ˈsɪti]', az: 'şəhər (böyük)' },
+          { en: 'countryside', tr: '[ˈkʌntrɪsaɪd]', az: 'kənd yeri' },
+          { en: 'bed', tr: '[bed]', az: 'çarpayı' },
+          { en: 'bedroom', tr: '[ˈbedrʊm]', az: 'yataq otağı' },
+          { en: 'bathroom', tr: '[ˈbɑːθruːm]', az: 'vanna otağı' },
+          { en: 'dining room', tr: '[ˈdaɪnɪŋ ruːm]', az: 'yemək otağı' },
+          { en: 'kitchen', tr: '[ˈkɪtʃɪn]', az: 'mətbəx' },
+          { en: 'living room', tr: '[ˈlɪvɪŋ ruːm]', az: 'qonaq otağı' },
+          { en: 'yard', tr: '[jɑːd]', az: 'həyət' },
+          { en: 'modern', tr: '[ˈmɒd(ə)n]', az: 'müasir' },
+          { en: 'old', tr: '[əʊld]', az: 'köhnə, qədim, yaşlı' },
+          { en: 'apartment', tr: '[əˈpɑːtm(ə)nt]', az: 'mənzil' },
+          { en: 'app', tr: '[æp]', az: 'əlavə, mobil tətbiq' },
+          { en: 'chair', tr: '[tʃeə]', az: 'stul' },
+          { en: 'closet', tr: '[ˈklɒzɪt]', az: 'divar dolabı' },
+          { en: 'door', tr: '[dɔː]', az: 'qapı' },
+          { en: 'shower', tr: '[ˈʃaʊə]', az: 'duş' },
+          { en: 'table', tr: '[ˈteɪbl]', az: 'stol' },
+          { en: 'wall', tr: '[wɔːl]', az: 'divar' },
+          { en: 'window', tr: '[ˈwɪndəʊ]', az: 'pəncərə' },
+          { en: 'houseboat', tr: '[ˈhaʊsbəʊt]', az: 'üzən ev' },
+          { en: 'comfortable', tr: '[ˈkʌmf(ə)təb(ə)l]', az: 'rahat' },
+          { en: 'stove', tr: '[stəʊv]', az: 'soba, mətbəx plitəsi' },
+          { en: 'fridge', tr: '[frɪdʒ]', az: 'soyuducu' },
+          { en: 'vase', tr: '[vɑːz]', az: 'vaza' },
+          { en: 'sofa', tr: '[ˈsəʊfə]', az: 'divan' },
+          { en: 'plant', tr: '[plɑːnt]', az: 'bitki' },
+          { en: 'similar', tr: '[ˈsɪmɪlə]', az: 'oxşar' },
+          { en: 'move', tr: '[muːv]', az: 'köçmək, hərəkət etmək' },
+          { en: 'cause', tr: '[kɔːz]', az: 'səbəb' },
+          { en: 'consequence', tr: '[ˈkɒnsɪkw(ə)ns]', az: 'nəticə' },
+          { en: 'inside', tr: '[ˌɪnˈsaɪd]', az: 'içəri, içərisində' },
+          { en: 'flower', tr: '[ˈflaʊə]', az: 'gül, çiçəkləmək' },
+          { en: 'search', tr: '[sɜːtʃ]', az: 'axtarmaq, axtarış' },
+          { en: 'refrigerator', tr: '[rɪˈfrɪdʒəreɪtə]', az: 'soyuducu' },
+          { en: 'shampoo', tr: '[ʃæmˈpuː]', az: 'şampun' },
+          { en: 'clue', tr: '[kluː]', az: 'ipucu' },
+          { en: 'describe', tr: '[dɪˈskraɪb]', az: 'təsvir etmək' },
+          { en: 'balcony', tr: '[ˈbælkəni]', az: 'eyvan' },
+          { en: 'store', tr: '[stɔː]', az: 'mağaza, dükan' },
+          { en: 'nearby', tr: '[ˈnɪəbaɪ]', az: 'yaxınlıqda' },
+          { en: 'star', tr: '[stɑː]', az: 'ulduz' }
+        ]
+      },
+      {
+        id: 'g5u4',
+        grade: 5,
+        unit: 'Unit 4',
+        title: 'Family Matters',
+        azTitle: 'Ailə məsələləri',
+        emoji: '👨‍👩‍👧‍👦',
+        words: [
+          { en: 'matter', tr: '[ˈmætə]', az: 'məsələ, mövzu' },
+          { en: 'description', tr: '[dɪˈskrɪpʃn]', az: 'təsvir' },
+          { en: 'aunt', tr: '[ɑːnt]', az: 'xala, bibi' },
+          { en: 'uncle', tr: '[ˈʌŋkl]', az: 'əmi, dayı' },
+          { en: 'brother', tr: '[ˈbrʌðə]', az: 'qardaş' },
+          { en: 'sister', tr: '[ˈsɪstə]', az: 'bacı' },
+          { en: 'parent', tr: '[ˈpeərənt]', az: 'valideyn' },
+          { en: 'grandparent', tr: '[ˈɡræn(d)peər(ə)nt]', az: 'nənə-baba' },
+          { en: 'grandpa', tr: '[ˈɡræn(d)pɑː]', az: 'baba' },
+          { en: 'grandma', tr: '[ˈɡræn(d)mɑː]', az: 'nənə' },
+          { en: 'grandfather', tr: '[ˈɡræn(d)fɑːðə]', az: 'baba' },
+          { en: 'grandmother', tr: '[ˈɡræn(d)mʌðə]', az: 'nənə' },
+          { en: 'cousin', tr: '[ˈkʌz(ə)n]', az: 'kuzen' },
+          { en: 'male', tr: '[meɪl]', az: 'kişi' },
+          { en: 'female', tr: '[ˈfiːmeɪl]', az: 'qadın' },
+          { en: 'both', tr: '[bəʊθ]', az: 'hər ikisi' },
+          { en: 'formal', tr: '[ˈfɔːm(ə)l]', az: 'rəsmi' },
+          { en: 'father', tr: '[ˈfɑːðə]', az: 'ata' },
+          { en: 'mother', tr: '[ˈmʌðə]', az: 'ana' },
+          { en: 'member', tr: '[ˈmembə]', az: 'üzv' },
+          { en: 'together', tr: '[təˈɡeðə]', az: 'birlikdə' },
+          { en: 'eye', tr: '[aɪ]', az: 'göz' },
+          { en: 'hair', tr: '[heə]', az: 'saç' },
+          { en: 'dark', tr: '[dɑːk]', az: 'tünd, qara' },
+          { en: 'fair', tr: '[feə]', az: 'sarışın' },
+          { en: 'tall', tr: '[tɔːl]', az: 'hündür' },
+          { en: 'short', tr: '[ʃɔːt]', az: 'qısa' },
+          { en: 'green', tr: '[ɡriːn]', az: 'yaşıl' },
+          { en: 'blue', tr: '[bluː]', az: 'mavi' },
+          { en: 'brown', tr: '[braʊn]', az: 'qəhvəyi' },
+          { en: 'single', tr: '[ˈsɪŋɡ(ə)l]', az: 'subay' },
+          { en: 'married', tr: '[ˈmærɪd]', az: 'evli' },
+          { en: 'celebration', tr: '[ˌselɪˈbreɪʃn]', az: 'bayram' },
+          { en: 'relative', tr: '[ˈrelətɪv]', az: 'qohum' },
+          { en: 'party', tr: '[ˈpɑːti]', az: 'şənlik' },
+          { en: 'have fun', tr: '[hæv fʌn]', az: 'əylənmək' },
+          { en: 'birthday', tr: '[ˈbɜːθdeɪ]', az: 'ad günü' },
+          { en: 'remember', tr: '[rɪˈmembə]', az: 'xatırlamaq' },
+          { en: 'baby', tr: '[ˈbeɪbi]', az: 'körpə' },
+          { en: 'young', tr: '[jʌŋ]', az: 'gənc, cavan' },
+          { en: 'person', tr: '[ˈpɜːsn]', az: 'şəxs' },
+          { en: 'include', tr: '[ɪnˈkluːd]', az: 'daxil etmək' },
+          { en: 'choose', tr: '[tʃuːz]', az: 'seçmək' },
+          { en: 'thank', tr: '[θæŋk]', az: 'təşəkkür etmək' }
+        ]
+      },
+      {
+        id: 'g5u5',
+        grade: 5,
+        unit: 'Unit 5',
+        title: 'A Day in the Life',
+        azTitle: 'Həyatda bir gün',
+        emoji: '⏰',
+        words: [
+          { en: 'daily', tr: '[ˈdeɪli]', az: 'gündəlik' },
+          { en: 'routine', tr: '[ruːˈtiːn]', az: 'rejim' },
+          { en: 'caption', tr: '[ˈkæpʃ(ə)n]', az: 'altyazı' },
+          { en: 'homework', tr: '[ˈhəʊmwɜːk]', az: 'ev tapşırığı' },
+          { en: 'breakfast', tr: '[ˈbrekfəst]', az: 'səhər yeməyi' },
+          { en: 'lunch', tr: '[lʌntʃ]', az: 'nahar' },
+          { en: 'dinner', tr: '[ˈdɪnə]', az: 'şam yeməyi' },
+          { en: 'volleyball', tr: '[ˈvɒlibɔːl]', az: 'voleybol' },
+          { en: 'get up', tr: '[ɡet ʌp]', az: 'durmaq, oyanmaq' },
+          { en: 'do homework', tr: '[duː ˈhəʊmwɜːk]', az: 'ev tapşırığı etmək' },
+          { en: 'go to school', tr: '[ɡəʊ tuː skuːl]', az: 'məktəbə getmək' },
+          { en: 'go to bed', tr: '[ɡəʊ tuː bed]', az: 'yatmaq' },
+          { en: 'go home', tr: '[ɡəʊ həʊm]', az: 'evə getmək' },
+          { en: 'take a shower', tr: '[teɪk ə ˈʃaʊə]', az: 'duş qəbul etmək' },
+          { en: 'take the bus', tr: '[teɪk ðə bʌs]', az: 'avtobusa minmək' },
+          { en: 'take photos', tr: '[teɪk ˈfəʊtəʊz]', az: 'şəkil çəkmək' },
+          { en: 'have breakfast', tr: '[hæv ˈbrekfəst]', az: 'səhər yeməyi yemək' },
+          { en: 'have dinner', tr: '[hæv ˈdɪnə]', az: 'nahar etmək' },
+          { en: 'have lunch', tr: '[hæv lʌntʃ]', az: 'qəlyanaltı etmək' },
+          { en: 'play volleyball', tr: '[pleɪ ˈvɒlibɔːl]', az: 'voleybol oynamaq' },
+          { en: 'morning', tr: '[ˈmɔːnɪŋ]', az: 'səhər' },
+          { en: 'afternoon', tr: '[ˌɑːftəˈnuːn]', az: 'günorta' },
+          { en: 'evening', tr: '[ˈiːvnɪŋ]', az: 'axşam' },
+          { en: 'night', tr: '[naɪt]', az: 'gecə' },
+          { en: 'subway', tr: '[ˈsʌbweɪ]', az: 'metro' },
+          { en: 'train', tr: '[treɪn]', az: 'qatar' },
+          { en: 'rest', tr: '[rest]', az: 'dincəlmək, istirahət etmək' },
+          { en: 'study', tr: '[ˈstʌdi]', az: 'oxumaq, öyrənmək' },
+          { en: 'rapid', tr: '[ˈræpɪd]', az: 'sürətli' },
+          { en: 'transport', tr: '[ˈtrænspɔːt]', az: 'daşıma, nəqliyyat' },
+          { en: 'shopping mall', tr: '[ˈʃɒpɪŋ mɔːl]', az: 'ticarət mərkəzi' },
+          { en: 'author', tr: '[ˈɔːθə]', az: 'müəllif' },
+          { en: 'hang out', tr: '[hæŋ aʊt]', az: 'əylənmək, gəzintiyə çıxmaq' },
+          { en: 'free time', tr: '[friː taɪm]', az: 'asudə vaxt' },
+          { en: 'free', tr: '[friː]', az: 'azad, boş, pulsuz' },
+          { en: 'play', tr: '[pleɪ]', az: 'oynamaq, çalmaq' },
+          { en: 'videogame', tr: '[ˈvɪdɪəʊ ɡeɪm]', az: 'videooyun' },
+          { en: 'watch', tr: '[wɒtʃ]', az: 'izləmək, qol saatı' },
+          { en: 'movie', tr: '[ˈmuːvi]', az: 'film' },
+          { en: 'soccer', tr: '[ˈsɒkə(r)]', az: 'futbol' },
+          { en: 'listen (to)', tr: '[ˈlɪs(ə)n]', az: 'qulaq asmaq' },
+          { en: 'friend', tr: '[frend]', az: 'dost' },
+          { en: 'travel', tr: '[ˈtrævl]', az: 'səyahət etmək' },
+          { en: 'juggle', tr: '[ˈdʒʌɡ(ə)l]', az: 'fokus göstərmək' }
+        ]
+      },
+      {
+        id: 'g5u6',
+        grade: 5,
+        unit: 'Unit 6',
+        title: 'School Time',
+        azTitle: 'Məktəb vaxtı',
+        emoji: '🏫',
+        words: [
+          { en: 'schedule', tr: '[ˈʃedjuːl]', az: 'cədvəl' },
+          { en: 'subject', tr: '[ˈsʌbdʒɪkt]', az: 'fənn, mövzu' },
+          { en: 'history', tr: '[ˈhɪst(ə)ri]', az: 'tarix' },
+          { en: 'math', tr: '[mæθ]', az: 'riyaziyyat' },
+          { en: 'physical education (PE)', tr: '[ˌfɪzɪk(ə)l edjʊˈkeɪʃ(ə)n]', az: 'fiziki tərbiyə' },
+          { en: 'geography', tr: '[dʒɪˈɒɡrəfi]', az: 'coğrafiya' },
+          { en: 'break', tr: '[breɪk]', az: 'fasilə, tənəffüs' },
+          { en: 'science', tr: '[ˈsaɪəns]', az: 'elm' },
+          { en: 'computer science', tr: '[kəmˈpjuːtə ˈsaɪəns]', az: 'kompyuter elmləri' },
+          { en: 'draw', tr: '[drɔː]', az: 'çəkmək (şəkil)' },
+          { en: 'board', tr: '[bɔːd]', az: 'lövhə' },
+          { en: 'bulletin board', tr: '[ˈbʊlətɪn bɔːd]', az: 'elan lövhəsi' },
+          { en: 'newspaper', tr: '[ˈnjuːzpeɪpə]', az: 'qəzet' },
+          { en: 'teach', tr: '[tiːtʃ]', az: 'öyrətmək' },
+          { en: 'project', tr: '[ˈprɒdʒekt]', az: 'layihə' },
+          { en: 'lab (laboratory)', tr: '[læb]', az: 'laboratoriya' },
+          { en: 'center', tr: '[ˈsentə]', az: 'mərkəz' },
+          { en: 'algebra', tr: '[ˈældʒɪbrə]', az: 'cəbr' },
+          { en: 'athletic field', tr: '[æθˈletɪk fiːld]', az: 'stadion, idman meydançası' },
+          { en: 'field', tr: '[fiːld]', az: 'tarla, sahə' },
+          { en: "principal's office", tr: '[ˈprɪnsɪp(ə)ls ˈɒfɪs]', az: 'direktorun kabineti' },
+          { en: 'principal', tr: '[ˈprɪnsɪp(ə)l]', az: 'məktəb direktoru' },
+          { en: 'cafeteria', tr: '[ˌkæfɪˈtɪərɪə]', az: 'kafeteriya, yeməkxana' },
+          { en: 'restroom', tr: '[ˈrestruːm]', az: 'ayaqyolu' },
+          { en: 'gymnasium', tr: '[dʒɪmˈneɪzɪəm]', az: 'idman zalı' },
+          { en: 'science lab', tr: '[ˈsaɪəns læb]', az: 'elmi laboratoriya' },
+          { en: 'library', tr: '[ˈlaɪbrəri]', az: 'kitabxana' },
+          { en: "teachers' lounge", tr: '[ˈtiːtʃəz laʊndʒ]', az: 'müəllimlər otağı' },
+          { en: 'lounge', tr: '[laʊndʒ]', az: 'istirahət otağı' },
+          { en: 'maker lab', tr: '[ˈmeɪkə læb]', az: 'istehsalçı laboratoriyası' },
+          { en: 'radio station', tr: '[ˈreɪdɪəʊ ˈsteɪʃ(ə)n]', az: 'radiostansiya' },
+          { en: 'printer', tr: '[ˈprɪntə]', az: 'printer' },
+          { en: 'ride', tr: '[raɪd]', az: 'sürmək' },
+          { en: 'stone', tr: '[stəʊn]', az: 'daş' },
+          { en: 'participant', tr: '[pɑːˈtɪsɪp(ə)nt]', az: 'iştirakçı' },
+          { en: 'national', tr: '[ˈnæʃ(ə)n(ə)l]', az: 'milli' },
+          { en: 'participate', tr: '[pɑːˈtɪsɪpeɪt]', az: 'iştirak etmək' },
+          { en: 'report card', tr: '[rɪˈpɔːt kɑːd]', az: 'hesabat cədvəli' },
+          { en: 'severe', tr: '[sɪˈvɪə]', az: 'sərt, şiddətli' },
+          { en: 'tornado', tr: '[tɔːˈneɪdəʊ]', az: 'qasırğa, tornado' },
+          { en: 'hurricane', tr: '[ˈhʌrɪkən]', az: 'qasırğa, tufan' },
+          { en: 'understand', tr: '[ˌʌndəˈstænd]', az: 'başa düşmək' },
+          { en: 'introduction', tr: '[ˌɪntrəˈdʌkʃ(ə)n]', az: 'ön söz, giriş' },
+          { en: 'conclusion', tr: '[kənˈkluːʒ(ə)n]', az: 'son, yekun, nəticə' },
+          { en: 'discuss', tr: '[dɪsˈkʌs]', az: 'müzakirə etmək' },
+          { en: 'glossary', tr: '[ˈɡlɒs(ə)ri]', az: 'qlossari, lüğət' },
+          { en: 'advertisement', tr: '[ədˈvɜːtɪsm(ə)nt]', az: 'reklam, elan' },
+          { en: 'adolescent', tr: '[ˌædəˈles(ə)nt]', az: 'yeniyetmə' }
+        ]
+      },
+      {
+        id: 'g5u7',
+        grade: 5,
+        unit: 'Unit 7',
+        title: "What's He Wearing?",
+        azTitle: 'O nə geyinib?',
+        emoji: '👕',
+        words: [
+          { en: 'wear', tr: '[weə]', az: 'geyinmək, taxmaq' },
+          { en: 'choice', tr: '[tʃɔɪs]', az: 'seçim' },
+          { en: 'clothing', tr: '[ˈkləʊðɪŋ]', az: 'paltar, əyin-baş' },
+          { en: 'jacket', tr: '[ˈdʒækɪt]', az: 'pencək' },
+          { en: 'pants', tr: '[pænts]', az: 'şalvar' },
+          { en: 'shorts', tr: '[ʃɔːts]', az: 'şort' },
+          { en: 'shoe', tr: '[ʃuː]', az: 'ayaqqabı' },
+          { en: 'sweatshirt', tr: '[ˈswetʃɜːt]', az: 'enli və uzun üst köynəyi' },
+          { en: 't-shirt', tr: '[ˈtiː ʃɜːt]', az: 'qısaqol köynək' },
+          { en: 'fashion', tr: '[ˈfæʃ(ə)n]', az: 'moda, dəb' },
+          { en: 'search', tr: '[sɜːtʃ]', az: 'axtarmaq, axtarış' },
+          { en: 'sneakers', tr: '[ˈsniːkəz]', az: 'idman ayaqqabısı' },
+          { en: 'buy', tr: '[baɪ]', az: 'almaq' },
+          { en: 'mall', tr: '[mɔːl]', az: 'ticarət mərkəzi' },
+          { en: 'look', tr: '[lʊk]', az: 'görünmək' },
+          { en: 'shirt', tr: '[ʃɜːt]', az: 'köynək' },
+          { en: 'hat', tr: '[hæt]', az: 'şlyapa, papaq' },
+          { en: 'glasses', tr: '[ˈɡlɑːsɪz]', az: 'eynək' },
+          { en: 'skirt', tr: '[skɜːt]', az: 'yubka' },
+          { en: 'sock', tr: '[sɒk]', az: 'corab' },
+          { en: 'dress', tr: '[dres]', az: 'don, geyim, paltar' },
+          { en: 'top', tr: '[tɒp]', az: 'qadın paltarının üst hissəsi' },
+          { en: 'boot', tr: '[buːt]', az: 'çəkmə' },
+          { en: 'coat', tr: '[kəʊt]', az: 'palto' },
+          { en: 'present progressive', tr: '[ˈpreznt prəˈɡresɪv]', az: 'indiki davamedici' },
+          { en: 'now', tr: '[naʊ]', az: 'indi' },
+          { en: 'right now', tr: '[raɪt naʊ]', az: 'indicə' },
+          { en: 'at the moment', tr: '[æt ðə ˈməʊmənt]', az: 'hal hazırda' },
+          { en: 'desert', tr: '[ˈdezət]', az: 'səhra' },
+          { en: 'send', tr: '[send]', az: 'göndərmək' },
+          { en: 'camel', tr: '[ˈkæm(ə)l]', az: 'dəvə' },
+          { en: 'loose', tr: '[luːs]', az: 'geniş, boş' },
+          { en: 'head', tr: '[hed]', az: 'baş' },
+          { en: 'protect', tr: '[prəˈtekt]', az: 'qorumaq' },
+          { en: 'sun', tr: '[sʌn]', az: 'günəş' },
+          { en: 'sandal', tr: '[ˈsænd(ə)l]', az: 'sandal' },
+          { en: 'sand', tr: '[sænd]', az: 'qum' },
+          { en: 'sit', tr: '[sɪt]', az: 'oturmaq' },
+          { en: 'story', tr: '[ˈstɔːri]', az: 'hekayə' },
+          { en: 'cold', tr: '[kəʊld]', az: 'soyuq' },
+          { en: 'bring', tr: '[brɪŋ]', az: 'gətirmək' },
+          { en: 'temperature', tr: '[ˈtemprɪtʃə]', az: 'temperatur, istilik' },
+          { en: 'reflect', tr: '[rɪˈflekt]', az: 'əks etdirmək' },
+          { en: 'prefer', tr: '[prɪˈfɜː]', az: 'üstün tutmaq' },
+          { en: 'a bit', tr: '[ə bɪt]', az: 'bir az' },
+          { en: 'gym', tr: '[dʒɪm]', az: 'idman zalı' },
+          { en: 'accessory', tr: '[əkˈses(ə)ri]', az: 'aksesuar' },
+          { en: 'gray = grey', tr: '[ɡreɪ]', az: 'boz' }
+        ]
+      },
+      {
+        id: 'g5u8',
+        grade: 5,
+        unit: 'Unit 8',
+        title: 'Get Moving',
+        azTitle: 'Hərəkətə keç',
+        emoji: '🏃',
+        words: [
+          { en: 'swim', tr: '[swɪm]', az: 'üzmək' },
+          { en: 'surf', tr: '[sɜːf]', az: 'serfinq etmək' },
+          { en: 'dance', tr: '[dɑːns]', az: 'rəqs, rəqs etmək' },
+          { en: 'run', tr: '[rʌn]', az: 'qaçmaq' },
+          { en: 'walk', tr: '[wɔːk]', az: 'yerimək, piyada getmək' },
+          { en: 'ice-skate', tr: '[ˈaɪs skeɪt]', az: 'konki sürmək' },
+          { en: 'ski', tr: '[skiː]', az: 'xizək sürmək' },
+          { en: 'mountain', tr: '[ˈmaʊntɪn]', az: 'dağ' },
+          { en: 'ice', tr: '[aɪs]', az: 'buz' },
+          { en: 'ice rink', tr: '[aɪs rɪŋk]', az: 'buz meydançası' },
+          { en: 'foot', tr: '[fʊt]', az: 'ayaq' },
+          { en: 'kick', tr: '[kɪk]', az: 'təpik atmaq' },
+          { en: 'throw', tr: '[θrəʊ]', az: 'atmaq, tullamaq' },
+          { en: 'catch', tr: '[kætʃ]', az: 'tutmaq, çatmaq' },
+          { en: 'Paralympics', tr: '[ˌpærəˈlɪmpɪks]', az: 'paralimpiya oyunları' },
+          { en: 'eat', tr: '[iːt]', az: 'yemək' },
+          { en: 'junk food', tr: '[dʒʌŋk fuːd]', az: 'zərərli qidalar' },
+          { en: 'drink', tr: '[drɪŋk]', az: 'içmək' },
+          { en: 'healthy', tr: '[ˈhelθi]', az: 'sağlam' },
+          { en: 'unhealthy', tr: '[ʌnˈhelθi]', az: 'qeyri-sağlam' },
+          { en: 'energy', tr: '[ˈenədʒi]', az: 'enerji' },
+          { en: 'soda', tr: '[ˈsəʊdə]', az: 'qazlı su' },
+          { en: 'exercise', tr: '[ˈeksəsaɪz]', az: 'idman, məşq' },
+          { en: 'sit down', tr: '[sɪt daʊn]', az: 'oturmaq, əyləşmək' },
+          { en: 'early', tr: '[ˈɜːli]', az: 'erkən' },
+          { en: 'late', tr: '[leɪt]', az: 'gec' },
+          { en: 'muscle', tr: '[ˈmʌs(ə)l]', az: 'əzələ' },
+          { en: 'strength', tr: '[streŋkθ]', az: 'güc, qüvvət' },
+          { en: 'flexibility', tr: '[ˌfleksɪˈbɪlɪti]', az: 'elastiklik' },
+          { en: 'reduce', tr: '[rɪˈdjuːs]', az: 'azaltmaq' },
+          { en: 'obesity', tr: '[ə(ʊ)ˈbiːsɪti]', az: 'piylənmə, köklük' },
+          { en: 'memory', tr: '[ˈmem(ə)ri]', az: 'yaddaş' },
+          { en: 'collaboration', tr: '[kəˌlæbəˈreɪʃn]', az: 'əməkdaşlıq' },
+          { en: 'respect', tr: '[rɪˈspekt]', az: 'hörmət, hörmət etmək' },
+          { en: 'movement', tr: '[ˈmuːvm(ə)nt]', az: 'hərəkət' },
+          { en: 'demotivated', tr: '[ˌdiːˈməʊtɪveɪtɪd]', az: 'ruhdan düşmüş' },
+          { en: 'demotivate', tr: '[ˌdiːˈməʊtɪveɪt]', az: 'ruhdan salmaq' },
+          { en: 'develop', tr: '[dɪˈveləp]', az: 'inkişaf etmək' },
+          { en: 'running', tr: '[ˈrʌnɪŋ]', az: 'qaçış' },
+          { en: 'cardio', tr: '[ˈkɑːdɪəʊ]', az: 'ürək-damar' },
+          { en: 'respiratory', tr: '[rɪˈspɪrət(ə)ri]', az: 'tənəffüs' },
+          { en: 'capacity', tr: '[kəˈpæsɪti]', az: 'tutum, həcm, bacarıq' },
+          { en: 'yoga', tr: '[ˈjəʊɡə]', az: 'yoga' },
+          { en: 'pilates', tr: '[pɪˈlɑːtiːz]', az: 'pilates' },
+          { en: 'weight', tr: '[weɪt]', az: 'çəki, ağırlıq' },
+          { en: 'training', tr: '[ˈtreɪnɪŋ]', az: 'məşq, təlim' },
+          { en: 'take part', tr: '[teɪk pɑːt]', az: 'iştirak etmək' }
+        ]
+      },
+      {
+        id: 'g6u1',
+        grade: 6,
+        unit: 'Unit 1',
+        title: 'About Town',
+        azTitle: 'Şəhər haqqında',
+        emoji: '🏙️',
+        words: [
+          { en: 'direction', tr: '[daɪˈrekʃn]', az: 'istiqamət' },
+          { en: 'focus', tr: '[ˈfəʊkəs]', az: 'fikrini cəmləşdirmək' },
+          { en: 'key', tr: '[kiː]', az: 'əsas' },
+          { en: 'competency', tr: '[ˈkɒmpɪtənsi]', az: 'bacarıq' },
+          { en: 'bowling alley', tr: '[ˈbəʊlɪŋ æli]', az: 'boulinq zalı' },
+          { en: 'stuff', tr: '[stʌf]', az: 'şeylər' },
+          { en: 'relax', tr: '[rɪˈlæks]', az: 'dincəlmək, istirahət etmək' },
+          { en: 'right', tr: '[raɪt]', az: 'doğru, haqlı, sağ' },
+          { en: 'resident', tr: '[ˈrezɪd(ə)nt]', az: 'daimi sakin' },
+          { en: 'around', tr: '[əˈraʊnd]', az: 'təqribən' },
+          { en: 'building', tr: '[ˈbɪldɪŋ]', az: 'bina' },
+          { en: 'tunnel', tr: '[ˈtʌn(ə)l]', az: 'tunel, yeraltı keçid' },
+          { en: 'ground', tr: '[ɡraʊnd]', az: 'torpaq, yer' },
+          { en: 'statue', tr: '[ˈstætʃuː]', az: 'heykəl' },
+          { en: 'click', tr: '[klɪk]', az: 'klikləmək' },
+          { en: 'behind', tr: '[bɪˈhaɪnd]', az: 'arxasında' },
+          { en: 'in front of', tr: '[ɪn frʌnt ɒv]', az: 'qarşısında' },
+          { en: 'left', tr: '[left]', az: 'sol' },
+          { en: 'prediction', tr: '[prɪˈdɪkʃ(ə)n]', az: 'proqnoz' },
+          { en: 'sign', tr: '[saɪn]', az: 'lövhə, işarə, göstərici' },
+          { en: 'route', tr: '[ruːt]', az: 'marşrut, istiqamət' },
+          { en: 'get lost', tr: '[ɡet lɒst]', az: 'itmək, azmaq' },
+          { en: 'twice', tr: '[twaɪs]', az: 'iki dəfə' },
+          { en: 'state', tr: '[steɪt]', az: 'dövlət, ştat' },
+          { en: 'heritage', tr: '[ˈherɪtɪdʒ]', az: 'miras, irs' },
+          { en: 'encyclopedia', tr: '[enˌsaɪklə(ʊ)ˈpiːdɪə]', az: 'ensiklopediya' },
+          { en: 'match', tr: '[mætʃ]', az: 'yarış, uyğunlaşdırmaq' },
+          { en: 'celebrate', tr: '[ˈselɪbreɪt]', az: 'bayram etmək' },
+          { en: 'refer (to)', tr: '[rɪˈfɜː]', az: 'aid olmaq, istinad etmək' },
+          { en: 'let', tr: '[let]', az: 'qoy (ədat)' },
+          { en: 'straight', tr: '[streɪt]', az: 'düz, birbaşa' },
+          { en: 'turn', tr: '[tɜːn]', az: 'dönmək' },
+          { en: 'Oh, I see', tr: '[əʊ aɪ siː]', az: 'başa düşdüm' },
+          { en: 'depend (on)', tr: '[dɪˈpend]', az: 'asılı olmaq' },
+          { en: 'cycle', tr: '[ˈsaɪk(ə)l]', az: 'dövr' },
+          { en: 'decorate', tr: '[ˈdekəreɪt]', az: 'bəzəmək' },
+          { en: 'decoration', tr: '[ˌdekəˈreɪʃ(ə)n]', az: 'bəzək' },
+          { en: 'envelope', tr: '[ˈenvələʊp]', az: 'zərf' },
+          { en: 'polite', tr: '[pəˈlaɪt]', az: 'nəzakətli' },
+          { en: 'fireworks', tr: '[ˈfaɪəwɜːks]', az: 'atəşfəşanlıq' },
+          { en: 'fair', tr: '[feə]', az: 'yarmarka, sərgi' },
+          { en: 'lantern', tr: '[ˈlæntən]', az: 'çıraq, fənər' }
+        ]
+      },
+      {
+        id: 'g6u2',
+        grade: 6,
+        unit: 'Unit 2',
+        title: 'Delicious Diversity',
+        azTitle: 'Ləziz müxtəliflik',
+        emoji: '🍲',
+        words: [
+          { en: 'delicious', tr: '[dɪˈlɪʃəs]', az: 'ləziz, dadlı' },
+          { en: 'diversity', tr: '[daɪˈvɜːsɪti]', az: 'müxtəliflik, fərqlilik' },
+          { en: 'bean', tr: '[biːn]', az: 'lobya, paxla' },
+          { en: 'dairy', tr: '[ˈdeəri]', az: 'süd məhsulları' },
+          { en: 'carbohydrate', tr: '[ˌkɑːbəˈhaɪdreɪt]', az: 'karbohidrat' },
+          { en: 'protein', tr: '[ˈprəʊtiːn]', az: 'protein, zülal' },
+          { en: 'meal', tr: '[miːl]', az: 'yemək' },
+          { en: 'cutlery', tr: '[ˈkʌtləri]', az: 'çəngəl-bıçaq' },
+          { en: 'fork', tr: '[fɔːk]', az: 'çəngəl' },
+          { en: 'knife', tr: '[naɪf]', az: 'bıçaq' },
+          { en: 'cut', tr: '[kʌt]', az: 'kəsmək, doğramaq' },
+          { en: 'fry', tr: '[fraɪ]', az: 'qızartmaq' },
+          { en: 'mix', tr: '[mɪks]', az: 'qarışdırmaq' },
+          { en: 'chef', tr: '[ʃef]', az: 'baş aşpaz' },
+          { en: 'junior', tr: '[ˈdʒuːnɪə]', az: 'kiçik, balaca' },
+          { en: 'dish', tr: '[dɪʃ]', az: 'yemək, xörək, boşqab' },
+          { en: 'pass', tr: '[pɑːs]', az: 'ötürmək' },
+          { en: 'serve', tr: '[sɜːv]', az: 'servis etmək' },
+          { en: 'omit', tr: '[əˈmɪt]', az: 'buraxmaq, ötürmək' },
+          { en: 'replace', tr: '[rɪˈpleɪs]', az: 'dəyişdirmək' },
+          { en: 'nutrient', tr: '[ˈnjuːtrɪənt]', az: 'qidalandırıcı, bəsləyici' },
+          { en: 'processed', tr: '[ˈprəʊsest]', az: 'emal edilmiş, işlənmiş' },
+          { en: 'avoid', tr: '[əˈvɔɪd]', az: 'qaçmaq, uzaq durmaq' },
+          { en: 'ingredient', tr: '[ɪnˈɡriːdɪənt]', az: 'tərkib hissəsi, inqrediyent' },
+          { en: 'soft', tr: '[sɒft]', az: 'spirtsiz, sərinləşdirici (içki)' },
+          { en: 'flavour', tr: '[ˈfleɪvə]', az: 'ətir, dad' },
+          { en: 'frozen', tr: '[ˈfrəʊzn]', az: 'donmuş' },
+          { en: 'nugget', tr: '[ˈnʌɡɪt]', az: 'toyuq naqqesi' },
+          { en: 'variety', tr: '[vəˈraɪəti]', az: 'müxtəliflik' },
+          { en: 'include', tr: '[ɪnˈkluːd]', az: 'daxil etmək' },
+          { en: 'Mediterranean', tr: '[ˌmedɪtəˈreɪnɪən]', az: 'Aralıq dənizi' },
+          { en: 'pot', tr: '[pɒt]', az: 'qazan' },
+          { en: 'preparation', tr: '[ˌprepəˈreɪʃ(ə)n]', az: 'hazırlıq' },
+          { en: 'instruction', tr: '[ɪnˈstrʌkʃ(ə)n]', az: 'təlimat' },
+          { en: 'utensil', tr: '[juːˈtens(ə)l]', az: 'mətbəx ləvazimatı' },
+          { en: 'illustrate', tr: '[ˈɪləstreɪt]', az: 'təsvir etmək' },
+          { en: 'checklist', tr: '[ˈtʃeklɪst]', az: 'yoxlama siyahısı' },
+          { en: 'tool', tr: '[tuːl]', az: 'alət' },
+          { en: 'excellent', tr: '[ˈeks(ə)l(ə)nt]', az: 'mükəmməl, əla' },
+          { en: 'stand', tr: '[stænd]', az: 'stend, dəzgah' },
+          { en: 'similar', tr: '[ˈsɪmɪlə]', az: 'oxşar' },
+          { en: 'contrast', tr: '[kənˈtrɑːst]', az: 'zidd olmaq, müqayisə etmək' },
+          { en: 'introduce', tr: '[ˌɪntrəˈdjuːs]', az: 'təqdim etmək' },
+          { en: 'prepare', tr: '[prɪˈpeə]', az: 'hazırlamaq' },
+          { en: 'heat', tr: '[hiːt]', az: 'isitmək, qızdırmaq' }
+        ]
+      },
+      {
+        id: 'g6u3',
+        grade: 6,
+        unit: 'Unit 3',
+        title: 'What a Holiday!',
+        azTitle: 'Nə gözəl tətil!',
+        emoji: '🏖️',
+        words: [
+          { en: 'sightseeing', tr: '[ˈsaɪtsiːɪŋ]', az: 'gəzinti' },
+          { en: 'camp', tr: '[kæmp]', az: 'düşərgə salmaq' },
+          { en: 'amusement', tr: '[əˈmjuːzm(ə)nt]', az: 'əyləncə' },
+          { en: 'historic', tr: '[hɪˈstɒrɪk]', az: 'tarixi' },
+          { en: 'local', tr: '[ˈləʊk(ə)l]', az: 'yerli' },
+          { en: 'column', tr: '[ˈkɒləm]', az: 'sütun' },
+          { en: 'destination', tr: '[ˌdestɪˈneɪʃ(ə)n]', az: 'səyahət yeri' },
+          { en: 'island', tr: '[ˈaɪlənd]', az: 'ada' },
+          { en: 'guess', tr: '[ɡes]', az: 'təxmin etmək, təxmin' },
+          { en: 'fishing', tr: '[ˈfɪʃɪŋ]', az: 'balıq tutma' },
+          { en: 'horse riding', tr: '[ˈhɔːs ˈraɪdɪŋ]', az: 'at sürmə' },
+          { en: 'swimming pool', tr: '[ˈswɪmɪŋ puːl]', az: 'üzgüçülük hovuzu' },
+          { en: 'tour guide', tr: '[tʊə ɡaɪd]', az: 'tur rəhbəri, gid' },
+          { en: 'adventure', tr: '[ədˈventʃə]', az: 'macəra, sərgüzəşt' },
+          { en: 'comfort', tr: '[ˈkʌmfət]', az: 'rahatlıq, əmin-amanlıq' },
+          { en: 'comfortable', tr: '[ˈkʌmf(ə)təb(ə)l]', az: 'rahat' },
+          { en: 'reserve', tr: '[rɪˈzɜːv]', az: 'qoruq' },
+          { en: 'reservation', tr: '[ˌrezəˈveɪʃ(ə)n]', az: 'sifariş, rezervasiya, bron' },
+          { en: 'hippo (hippopotamus)', tr: '[ˈhɪpəʊ]', az: 'su ayğırı, hippopotam' },
+          { en: 'camper', tr: '[ˈkæmpə]', az: 'avtofurqon' },
+          { en: 'campsite', tr: '[ˈkæmpsaɪt]', az: 'düşərgə yeri' },
+          { en: 'countryside', tr: '[ˈkʌntrɪsaɪd]', az: 'kənd yeri' },
+          { en: 'sunbathe', tr: '[ˈsʌnbeɪð]', az: 'günəş vannası qəbul etmək' },
+          { en: 'bakery', tr: '[ˈbeɪk(ə)rɪ]', az: 'çörək dükanı' },
+          { en: 'pastry', tr: '[ˈpeɪstrɪ]', az: 'qənnadı məmulatları' },
+          { en: 'baguette', tr: '[bæˈɡet]', az: 'baget, fransız batonu' },
+          { en: 'valley', tr: '[ˈvælɪ]', az: 'dərə, vadi' },
+          { en: 'path', tr: '[pɑːθ]', az: 'cığır, yol' },
+          { en: 'journey', tr: '[ˈdʒɜːnɪ]', az: 'səyahət, səfər, gəzinti' },
+          { en: 'vehicle', tr: '[ˈviːɪk(ə)l]', az: 'nəqliyyat vasitəsi' },
+          { en: 'lie', tr: '[laɪ]', az: 'uzanmaq' },
+          { en: 'What about you?', tr: '[wɒt əˈbaʊt juː]', az: 'Bəs sən?' },
+          { en: 'solar', tr: '[ˈsəʊlə]', az: 'günəş, günəşə aid' },
+          { en: 'electricity', tr: '[ˌɪlekˈtrɪsɪtɪ]', az: 'elektrik' },
+          { en: 'tank', tr: '[tæŋk]', az: 'çən' },
+          { en: 'rainwater', tr: '[ˈreɪnwɔːtə]', az: 'yağış suyu' },
+          { en: 'secondary school', tr: '[ˈsek(ə)nd(ə)rɪ skuːl]', az: 'orta məktəb' },
+          { en: 'secondary', tr: '[ˈsek(ə)nd(ə)rɪ]', az: 'orta' },
+          { en: 'far', tr: '[fɑː]', az: 'uzaq' },
+          { en: 'huge', tr: '[hjuːdʒ]', az: 'nəhəng, iri' },
+          { en: 'grass', tr: '[ɡrɑːs]', az: 'ot' },
+          { en: 'luckily', tr: '[ˈlʌkɪlɪ]', az: 'xoşbəxtlikdən' },
+          { en: 'dangerous', tr: '[ˈdeɪndʒ(ə)rəs]', az: 'təhlükəli' },
+          { en: 'at first', tr: '[æt fɜːst]', az: 'əvvəllər, əvvəlcə' },
+          { en: 'crash', tr: '[kræʃ]', az: 'toqquşma, qəza' }
+        ]
+      },
+      {
+        id: 'g6u4',
+        grade: 6,
+        unit: 'Unit 4',
+        title: "We've All Got a Story",
+        azTitle: 'Hamımızın bir hekayəsi var',
+        emoji: '📖',
+        words: [
+          { en: 'story', tr: '[ˈstɔːrɪ]', az: 'hekayə, nağıl' },
+          { en: 'storytelling', tr: '[ˈstɔːrɪˌtelɪŋ]', az: 'hekayə danışma, nağıl danışma' },
+          { en: 'moral', tr: '[ˈmɒr(ə)l]', az: 'tərbiyəvi əhəmiyyət' },
+          { en: 'interview', tr: '[ˈɪntəvjuː]', az: 'müsahibə aparmaq, müsahibə' },
+          { en: 'summary', tr: '[ˈsʌm(ə)rɪ]', az: 'qısa məzmun, qısa xülasə' },
+          { en: 'shout', tr: '[ʃaʊt]', az: 'qışqırmaq, çığırmaq' },
+          { en: 'rush', tr: '[rʌʃ]', az: 'tələsmək, atılmaq' },
+          { en: 'annual', tr: '[ˈænjʊəl]', az: 'illik' },
+          { en: 'creativity', tr: '[ˌkriːeɪˈtɪvɪtɪ]', az: 'yaradıcılıq' },
+          { en: 'creative', tr: '[kriˈeɪtɪv]', az: 'yaradıcı' },
+          { en: 'play a trick', tr: '[pleɪ ə trɪk]', az: 'zarafat etmək' },
+          { en: 'villager', tr: '[ˈvɪlɪdʒə(r)]', az: 'kəndli' },
+          { en: 'attack', tr: '[əˈtæk]', az: 'hücum etmək' },
+          { en: 'scene', tr: '[siːn]', az: 'səhnə' },
+          { en: 'urban', tr: '[ˈɜːb(ə)n]', az: 'şəhər, şəhərə aid' },
+          { en: 'myth', tr: '[mɪθ]', az: 'mif, əsatir, əfsanə' },
+          { en: 'mystery', tr: '[ˈmɪst(ə)rɪ]', az: 'sirr, müəmma' },
+          { en: 'fake', tr: '[feɪk]', az: 'saxta' },
+          { en: 'visual', tr: '[ˈvɪʒ(ʊ)əl]', az: 'əyani, vizual' },
+          { en: 'invent', tr: '[ɪnˈvent]', az: 'icad etmək, ixtira etmək' },
+          { en: 'printing press', tr: '[ˈprɪntɪŋ pres]', az: 'çap maşını' },
+          { en: 'post', tr: '[pəʊst]', az: 'göndərmək, paylaşmaq; paylaşım' },
+          { en: 'shape', tr: '[ʃeɪp]', az: 'forma, şəkil' },
+          { en: 'string', tr: '[strɪŋ]', az: 'kəndir, ip' },
+          { en: 'oral', tr: '[ˈɔːrəl]', az: 'şifahi' },
+          { en: 'written', tr: '[ˈrɪtn]', az: 'yazılı' },
+          { en: 'inventor', tr: '[ɪnˈventə]', az: 'ixtiraçı' },
+          { en: 'wizard', tr: '[ˈwɪzəd]', az: 'sehrbaz, cadugər' },
+          { en: 'dwarf', tr: '[dwɔːf]', az: 'cırtdan' },
+          { en: 'treasure', tr: '[ˈtreʒə]', az: 'xəzinə' },
+          { en: 'magical', tr: '[ˈmædʒɪk(ə)l]', az: 'sehrli, ovsunlu' },
+          { en: 'creature', tr: '[ˈkriːtʃə]', az: 'varlıq, məxluq' },
+          { en: 'battle', tr: '[ˈbæt(ə)l]', az: 'döyüş' },
+          { en: 'conclusion', tr: '[kənˈkluːʒ(ə)n]', az: 'son, yekun; nəticə' },
+          { en: 'presentation', tr: '[ˌprez(ə)nˈteɪʃ(ə)n]', az: 'təqdimat' },
+          { en: 'initial', tr: '[ɪˈnɪʃ(ə)l]', az: 'ilkin, başlanğıc' },
+          { en: 'sequence', tr: '[ˈsiːkw(ə)ns]', az: 'sıra, cərgə, ardıcıllıq' },
+          { en: 'sled', tr: '[sled]', az: 'xizək' },
+          { en: 'escape', tr: '[ɪˈskeɪp]', az: 'qaçmaq, aradan çıxmaq' },
+          { en: 'firstly', tr: '[ˈfɜːs(t)lɪ]', az: 'birincisi, əvvəla' },
+          { en: 'finally', tr: '[ˈfaɪnəlɪ]', az: 'sonda, nəhayət' },
+          { en: 'survive', tr: '[səˈvaɪv]', az: 'yaşamaq, sağ qalmaq' },
+          { en: 'review', tr: '[rɪˈvjuː]', az: 'qısa məlumat, icmal; materialın təkrarı' },
+          { en: 'preference', tr: '[ˈpref(ə)r(ə)ns]', az: 'seçim; üstünlük' },
+          { en: 'prefer', tr: '[prɪˈfɜː]', az: 'üstün tutmaq' }
+        ]
+      },
+      {
+        id: 'g6u5',
+        grade: 6,
+        unit: 'Unit 5',
+        title: 'Incredible Journeys',
+        azTitle: 'İnanılmaz səyahətlər',
+        emoji: '✈️',
+        words: [
+          { en: 'incredible', tr: '[ɪnˈkredɪb(ə)l]', az: 'inanılmaz' },
+          { en: 'means of transport', tr: '[miːnz əv ˈtrænspɔːt]', az: 'nəqliyyat vasitəsi' },
+          { en: 'traveller', tr: '[ˈtræv(ə)lə]', az: 'səyyah' },
+          { en: 'aeroplane', tr: '[ˈeərəpleɪn]', az: 'təyyarə' },
+          { en: 'boat', tr: '[bəʊt]', az: 'qayıq, gəmi' },
+          { en: 'ship', tr: '[ʃɪp]', az: 'gəmi' },
+          { en: 'ferry', tr: '[ˈferɪ]', az: 'bərə, sal' },
+          { en: 'motorbike', tr: '[ˈməʊtəbaɪk]', az: 'motosiklet' },
+          { en: 'scooter', tr: '[ˈskuːtə]', az: 'samokat' },
+          { en: 'van', tr: '[væn]', az: 'yük maşını, avtofurqon' },
+          { en: 'underground', tr: '[ˌʌndəˈɡraʊnd]', az: 'metro' },
+          { en: 'passenger', tr: '[ˈpæsɪndʒə]', az: 'sərnişin' },
+          { en: 'strait', tr: '[streɪt]', az: 'boğaz' },
+          { en: 'land', tr: '[lænd]', az: 'quru torpaq, yer' },
+          { en: 'board game', tr: '[ˈbɔːd ɡeɪm]', az: 'stolüstü oyun' },
+          { en: 'suitcase', tr: '[ˈsjuːtkeɪs]', az: 'çamadan' },
+          { en: 'pack', tr: '[pæk]', az: 'qablaşdırmaq' },
+          { en: 'flask', tr: '[flɑːsk]', az: 'su qabı, termos' },
+          { en: 'slippers', tr: '[ˈslɪpəz]', az: 'tərlik' },
+          { en: 'imaginary', tr: '[ɪˈmædʒɪn(ə)rɪ]', az: 'xəyali' },
+          { en: 'board', tr: '[bɔːd]', az: 'minmək' },
+          { en: 'miss', tr: '[mɪs]', az: 'gecikmək, ötürmək' },
+          { en: 'drive', tr: '[draɪv]', az: 'sürmək (maşın)' },
+          { en: 'ride', tr: '[raɪd]', az: 'sürmək (velosiped)' },
+          { en: 'mention', tr: '[ˈmenʃ(ə)n]', az: 'qeyd etmək, adını çəkmək' },
+          { en: 'inhabitant', tr: '[ɪnˈhæbɪt(ə)nt]', az: 'sakin' },
+          { en: 'public transport', tr: '[ˈpʌblɪk ˈtrænspɔːt]', az: 'ictimai nəqliyyat' },
+          { en: 'railway', tr: '[ˈreɪlweɪ]', az: 'dəmir yolu' },
+          { en: 'tram', tr: '[træm]', az: 'tramvay' },
+          { en: 'deck', tr: '[dek]', az: 'mərtəbə, göyərtə' },
+          { en: 'peak', tr: '[piːk]', az: 'zirvə' },
+          { en: 'walkway', tr: '[ˈwɔːkweɪ]', az: 'piyada keçidi, yolu' },
+          { en: 'station', tr: '[ˈsteɪʃ(ə)n]', az: 'dayanacaq, stansiya' },
+          { en: 'harbor (British: harbour)', tr: '[ˈhɑːbə]', az: 'liman' },
+          { en: 'ticket', tr: '[ˈtɪkɪt]', az: 'bilet' },
+          { en: 'visitor', tr: '[ˈvɪzɪtə]', az: 'ziyarətçi' },
+          { en: 'score', tr: '[skɔː]', az: 'xal hesabı' },
+          { en: 'get on', tr: '[ɡet ɒn]', az: 'minmək' },
+          { en: 'literature', tr: '[ˈlɪt(ə)rətʃə]', az: 'ədəbiyyat' },
+          { en: 'border', tr: '[ˈbɔːdə]', az: 'sərhəd, hüdud' },
+          { en: 'desert', tr: '[ˈdezət]', az: 'səhra' },
+          { en: 'horseback', tr: '[ˈhɔːsbæk]', az: 'atın beli' },
+          { en: 'cross', tr: '[krɒs]', az: 'keçmək' },
+          { en: 'experience', tr: '[ɪkˈspɪərɪəns]', az: 'təcrübə' },
+          { en: 'distance', tr: '[ˈdɪst(ə)ns]', az: 'məsafə' }
+        ]
+      },
+      {
+        id: 'g6u6',
+        grade: 6,
+        unit: 'Unit 6',
+        title: 'Heroes Make a Difference',
+        azTitle: 'Qəhrəmanlar fərq yaradır',
+        emoji: '🦸',
+        words: [
+          { en: 'personality', tr: '[ˌpɜːsəˈnælɪtɪ]', az: 'şəxsiyyət' },
+          { en: 'firefighter', tr: '[ˈfaɪəfaɪtə]', az: 'yanğınsöndürən' },
+          { en: 'athlete', tr: '[ˈæθliːt]', az: 'atlet, idmançı' },
+          { en: 'brave', tr: '[breɪv]', az: 'cəsarətli, cəsur' },
+          { en: 'pose', tr: '[pəʊz]', az: 'duruş, vəziyyət, poza' },
+          { en: 'race', tr: '[reɪs]', az: 'qaçış yarışı' },
+          { en: 'competition', tr: '[ˌkɒmpɪˈtɪʃ(ə)n]', az: 'müsabiqə, yarış' },
+          { en: 'surf', tr: '[sɜːf]', az: 'serfinq etmək' },
+          { en: 'surfer', tr: '[ˈsɜːfə]', az: 'sörfçü, serfinqlə məşğul olan şəxs' },
+          { en: 'triple', tr: '[ˈtrɪp(ə)l]', az: 'üç qat, üçlü' },
+          { en: 'crown', tr: '[kraʊn]', az: 'tac' },
+          { en: 'accident', tr: '[ˈæksɪd(ə)nt]', az: 'bədbəxt hadisə, qəza' },
+          { en: 'refugee', tr: '[ˌrefjʊˈdʒiː]', az: 'qaçqın' },
+          { en: 'celebrity', tr: '[sɪˈlebrɪtɪ]', az: 'məşhur, tanınmış' },
+          { en: 'no way!', tr: '[nəʊ weɪ]', az: 'qətiyyən!' },
+          { en: 'bounce', tr: '[baʊns]', az: 'sıçramaq' },
+          { en: 'contraction', tr: '[kənˈtrækʃ(ə)n]', az: 'qısaltma' },
+          { en: 'cross', tr: '[krɒs]', az: 'əsəbi, hirslı' },
+          { en: 'bored', tr: '[bɔːd]', az: 'darıxan, bezmiş' },
+          { en: 'surprised', tr: '[səˈpraɪzd]', az: 'təəccüblü' },
+          { en: 'excited', tr: '[ɪkˈsaɪtɪd]', az: 'həyəcanlı' },
+          { en: 'tired', tr: '[ˈtaɪəd]', az: 'yorğun' },
+          { en: 'worried', tr: '[ˈwʌrɪd]', az: 'narahat' },
+          { en: 'middle', tr: '[ˈmɪd(ə)l]', az: 'orta, mərkəz' },
+          { en: 'origin', tr: '[ˈɒrɪdʒɪn]', az: 'mənşə, mənbə, başlanğıc' },
+          { en: 'emperor', tr: '[ˈemp(ə)rə]', az: 'imperator' },
+          { en: 'ancient', tr: '[ˈeɪnʃ(ə)nt]', az: 'qədim' },
+          { en: 'discus', tr: '[ˈdɪskəs]', az: 'disk' },
+          { en: 'javelin', tr: '[ˈdʒæv(ə)lɪn]', az: 'nizə, mizraq' },
+          { en: 'long jump', tr: '[lɒŋ dʒʌmp]', az: 'uzun atlama' },
+          { en: 'weight', tr: '[weɪt]', az: 'ağırlıq' },
+          { en: 'equestrian', tr: '[ɪˈkwestrɪən]', az: 'atçılıq, cıdır' },
+          { en: 'chariot', tr: '[ˈtʃærɪət]', az: 'döyüş arabası' },
+          { en: 'winner', tr: '[ˈwɪnə]', az: 'qalib' },
+          { en: 'prize', tr: '[praɪz]', az: 'mükafat, təltif' },
+          { en: 'result', tr: '[rɪˈzʌlt]', az: 'nəticə' },
+          { en: 'throw', tr: '[θrəʊ]', az: 'atmaq, tullamaq' },
+          { en: 'discus throwing', tr: '[ˈdɪskəs ˈθrəʊɪŋ]', az: 'disk atma' },
+          { en: 'female', tr: '[ˈfiːmeɪl]', az: 'qadın' },
+          { en: 'hold', tr: '[həʊld]', az: 'tutmaq, saxlamaq' },
+          { en: 'participant', tr: '[pɑːˈtɪsɪp(ə)nt]', az: 'iştirakçı' },
+          { en: 'victory', tr: '[ˈvɪkt(ə)rɪ]', az: 'zəfər, qələbə' },
+          { en: 'specific', tr: '[spəˈsɪfɪk]', az: 'xüsusi, səciyyəvi; müəyyən' },
+          { en: 'kick', tr: '[kɪk]', az: 'təpik atmaq' },
+          { en: 'touch', tr: '[tʌtʃ]', az: 'toxunmaq' }
+        ]
+      },
+      {
+        id: 'g6u7',
+        grade: 6,
+        unit: 'Unit 7',
+        title: 'Great Ideas',
+        azTitle: 'Böyük ideyalar',
+        emoji: '💡',
+        words: [
+          { en: 'innovation', tr: '[ˌɪnəˈveɪʃ(ə)n]', az: 'yenilik, innovasiya' },
+          { en: 'discover', tr: '[dɪˈskʌvə]', az: 'kəşf etmək' },
+          { en: 'antibiotic', tr: '[ˌæntɪbaɪˈɒtɪk]', az: 'antibiotik' },
+          { en: 'dishwasher', tr: '[ˈdɪʃwɒʃə]', az: 'qabyuyan maşın' },
+          { en: 'tomb', tr: '[tuːm]', az: 'qəbir, məqbərə, məzar' },
+          { en: 'scientist', tr: '[ˈsaɪəntɪst]', az: 'alim' },
+          { en: 'invention', tr: '[ɪnˈvenʃ(ə)n]', az: 'icad, ixtira' },
+          { en: 'discovery', tr: '[dɪˈskʌv(ə)rɪ]', az: 'kəşf' },
+          { en: 'torch', tr: '[tɔːtʃ]', az: 'əl fənəri, məşəl' },
+          { en: 'curious', tr: '[ˈkjʊərɪəs]', az: 'maraqlanan, maraqcıl' },
+          { en: 'attend', tr: '[əˈtend]', az: 'qatılmaq (görüşə), getmək (dərsə)' },
+          { en: 'primary school', tr: '[ˈpraɪm(ə)rɪ skuːl]', az: 'ibtidai məktəb' },
+          { en: 'kit', tr: '[kɪt]', az: 'əşya dəsti' },
+          { en: 'accidental', tr: '[ˌæksɪˈdentl]', az: 'təsadüfi' },
+          { en: 'guide dog', tr: '[ɡaɪd dɒɡ]', az: 'bələdçi it' },
+          { en: 'disappear', tr: '[ˌdɪsəˈpɪə]', az: 'yoxa çıxmaq, qeyb olmaq' },
+          { en: 'chip', tr: '[tʃɪp]', az: 'qırıq' },
+          { en: 'fall', tr: '[fɔːl]', az: 'düşmək, yıxılmaq' },
+          { en: 'explain', tr: '[ɪkˈspleɪn]', az: 'izah etmək' },
+          { en: 'headphone', tr: '[ˈhedfəʊn]', az: 'qulaqlıq' },
+          { en: 'keyboard', tr: '[ˈkiːbɔːd]', az: 'klaviatura' },
+          { en: 'screen', tr: '[skriːn]', az: 'ekran' },
+          { en: 'tablet', tr: '[ˈtæblɪt]', az: 'planşet' },
+          { en: 'typewriter', tr: '[ˈtaɪpraɪtə]', az: 'çap makinası' },
+          { en: 'walkman', tr: '[ˈwɔːkmən]', az: 'audiopleyer' },
+          { en: 'turn', tr: '[tɜːn]', az: 'sıra, növbə' },
+          { en: 'case', tr: '[keɪs]', az: 'qab, qutu' },
+          { en: 'pencil case', tr: '[ˈpens(ə)l keɪs]', az: 'qələm qabı, qələmdan' },
+          { en: 'trainers', tr: '[ˈtreɪnəz]', az: 'idman ayaqqabısı' },
+          { en: 'attract', tr: '[əˈtrækt]', az: 'cəlb etmək, çəkmək' },
+          { en: 'digital', tr: '[ˈdɪdʒɪt(ə)l]', az: 'rəqəmsal' },
+          { en: 'access', tr: '[ˈækses]', az: 'giriş' },
+          { en: 'pound', tr: '[paʊnd]', az: 'funt' },
+          { en: 'rural', tr: '[ˈrʊər(ə)l]', az: 'kəndə aid' },
+          { en: 'autonomous', tr: '[ɔːˈtɒnəməs]', az: 'avtonom, özügedən' },
+          { en: 'driver-free', tr: '[ˈdraɪvə friː]', az: 'sürücüsüz' },
+          { en: 'location', tr: '[ləʊˈkeɪʃ(ə)n]', az: 'mövqe, yer' },
+          { en: 'population', tr: '[ˌpɒpjʊˈleɪʃ(ə)n]', az: 'əhali' },
+          { en: 'expansion', tr: '[ɪkˈspænʃ(ə)n]', az: 'genişlənmə' },
+          { en: 'expand', tr: '[ɪkˈspænd]', az: 'genişlənmək' },
+          { en: 'decade', tr: '[ˈdekeɪd]', az: 'onillik, on il' },
+          { en: 'operate', tr: '[ˈɒpəreɪt]', az: 'fəaliyyət göstərmək, işləmək' },
+          { en: 'microwave', tr: '[ˈmaɪkrə(ʊ)weɪv]', az: 'mikrodalğalı soba' },
+          { en: 'e-commerce', tr: '[ˈiːˌkɒmɜːs]', az: 'elektron ticarət' },
+          { en: 'delivery', tr: '[dɪˈlɪv(ə)rɪ]', az: 'çatdırılma' }
+        ]
+      },
+      {
+        id: 'g6u8',
+        grade: 6,
+        unit: 'Unit 8',
+        title: 'Our Natural World',
+        azTitle: 'Təbii dünyamız',
+        emoji: '🌿',
+        words: [
+          { en: 'environment', tr: '[ɪnˈvaɪrənm(ə)nt]', az: 'ətraf mühit' },
+          { en: 'weather forecast', tr: '[ˈweðə ˈfɔːkɑːst]', az: 'hava proqnozu' },
+          { en: 'deforestation', tr: '[dɪˌfɒrɪˈsteɪʃ(ə)n]', az: 'ağac kəsimi, meşələrin qırılması' },
+          { en: 'clean-up', tr: '[ˈkliːnʌp]', az: 'təmizlik, təmizləmə' },
+          { en: 'nature', tr: '[ˈneɪtʃə]', az: 'təbiət' },
+          { en: 'leaflet', tr: '[ˈliːflɪt]', az: 'vərəqə' },
+          { en: 'bay', tr: '[beɪ]', az: 'körfəz' },
+          { en: 'hill', tr: '[hɪl]', az: 'təpə' },
+          { en: 'coast', tr: '[kəʊst]', az: 'sahil' },
+          { en: 'meeting point', tr: '[ˈmiːtɪŋ pɔɪnt]', az: 'görüş yeri' },
+          { en: 'neighborhood', tr: '[ˈneɪbəhʊd]', az: 'qonşuluq, yaxınlıq' },
+          { en: 'mind map', tr: '[maɪnd mæp]', az: 'ağıl xəritəsi' },
+          { en: 'climb', tr: '[klaɪm]', az: 'dırmanmaq, dırmaşmaq' },
+          { en: 'volunteer', tr: '[ˌvɒlənˈtɪə]', az: 'könüllü' },
+          { en: 'prime minister', tr: '[praɪm ˈmɪnɪstə]', az: 'baş nazir' },
+          { en: 'rubbish', tr: '[ˈrʌbɪʃ]', az: 'zibil' },
+          { en: 'recycle', tr: '[ˌriːˈsaɪk(ə)l]', az: 'təkrar emal etmək (tullantıları)' },
+          { en: 'funding', tr: '[ˈfʌndɪŋ]', az: 'maliyyələşdirmə' },
+          { en: 'recyclable', tr: '[ˌriːˈsaɪkləbl]', az: 'təkrar istifadəyə yararlı' },
+          { en: 'addition', tr: '[əˈdɪʃ(ə)n]', az: 'əlavə' },
+          { en: 'opposition', tr: '[ˌɒpəˈzɪʃ(ə)n]', az: 'ziddiyyət' },
+          { en: 'consequence', tr: '[ˈkɒnsɪkw(ə)ns]', az: 'nəticə' },
+          { en: 'shower', tr: '[ˈʃaʊə]', az: 'leysan, güclü yağış' },
+          { en: 'horrible', tr: '[ˈhɒrəbl]', az: 'dəhşətli, pis; qorxunc' },
+          { en: 'app', tr: '[æp]', az: 'əlavə, mobil tətbiq' },
+          { en: 'thread', tr: '[θred]', az: 'mövzu' },
+          { en: 'continent', tr: '[ˈkɒntɪnənt]', az: 'qitə' },
+          { en: 'soil', tr: '[sɔɪl]', az: 'torpaq' },
+          { en: 'habitat', tr: '[ˈhæbɪtæt]', az: 'yaşayış yeri' },
+          { en: 'donate', tr: '[də(ʊ)ˈneɪt]', az: 'ianə vermək' },
+          { en: 'community', tr: '[kəˈmjuːnɪtɪ]', az: 'toplum, icma, ictimaiyyət' },
+          { en: 'water cycle', tr: '[ˈwɔːtə ˈsaɪk(ə)l]', az: 'su dövranı' },
+          { en: 'liquid', tr: '[ˈlɪkwɪd]', az: 'maye, duru' },
+          { en: 'groundwater', tr: '[ˈɡraʊn(d)wɔːtə]', az: 'yeraltı su' },
+          { en: 'solid', tr: '[ˈsɒlɪd]', az: 'qatı, bərk' },
+          { en: 'glacier', tr: '[ˈɡlæsɪə(r) / ˈɡleɪʃər]', az: 'buzlaq' },
+          { en: 'ice cap', tr: '[aɪs kæp]', az: 'buz örtüyü' },
+          { en: 'vapour', tr: '[ˈveɪpə]', az: 'buxar' },
+          { en: 'evaporation', tr: '[ɪˌvæpəˈreɪʃ(ə)n]', az: 'buxarlanma' },
+          { en: 'transpiration', tr: '[ˌtrænspɪˈreɪʃ(ə)n]', az: 'ifrazat' },
+          { en: 'condensation', tr: '[ˌkɒndenˈseɪʃ(ə)n]', az: 'kondensasiya, sıxlaşma, qatılaşma' },
+          { en: 'precipitation', tr: '[prɪˌsɪpɪˈteɪʃ(ə)n]', az: 'yağıntı' },
+          { en: 'melt', tr: '[melt]', az: 'ərimək, əritmək' },
+          { en: 'stream', tr: '[striːm]', az: 'sel, çay, axım' },
+          { en: 'pole', tr: '[pəʊl]', az: 'qütb' }
+        ]
+      },
+      {
+        id: 'g7w',
+        grade: 7,
+        unit: 'Welcome',
+        title: 'Welcome',
+        azTitle: 'Xoş gəlmisiniz',
+        emoji: '👋',
+        words: [
+          { en: 'read books', tr: '[riːd bʊks]', az: 'kitab oxumaq' },
+          { en: 'read magazines', tr: '[riːd mæɡəˈziːnz]', az: 'jurnal oxumaq' },
+          { en: 'chat online', tr: '[tʃæt ˈɒnlaɪn]', az: 'onlayn söhbət etmək' },
+          { en: 'go shopping', tr: '[ɡəʊ ˈʃɒpɪŋ]', az: 'alış-verişə getmək' },
+          { en: 'go for a bike ride', tr: '[ɡəʊ fɔː ə baɪk raɪd]', az: 'velosiped sürmək' },
+          { en: 'hang out with friends', tr: '[hæŋ aʊt wɪð frendz]', az: 'dostlarla vaxt keçirmək' },
+          { en: 'listen to music', tr: '[ˈlɪs(ə)n tə ˈmjuːzɪk]', az: 'musiqi dinləmək' },
+          { en: 'make videos', tr: '[meɪk ˈvɪdɪəʊz]', az: 'videolar hazırlamaq' },
+          { en: 'play an instrument', tr: '[pleɪ ən ˈɪnstrəmənt]', az: 'musiqi alətində ifa etmək' },
+          { en: 'take photos', tr: '[teɪk ˈfəʊtəʊz]', az: 'şəkil çəkmək' },
+          { en: 'write a blog', tr: '[raɪt ə blɒɡ]', az: 'bloq yazmaq' },
+          { en: 'basketball', tr: '[ˈbɑːskɪtbɔːl]', az: 'basketbol' },
+          { en: 'gymnastics', tr: '[dʒɪmˈnæstɪks]', az: 'gimnastika' },
+          { en: 'hockey', tr: '[ˈhɒkɪ]', az: 'hokkey' },
+          { en: 'rugby', tr: '[ˈrʌɡbɪ]', az: 'reqbi' },
+          { en: 'sailing', tr: '[ˈseɪlɪŋ]', az: 'yelkənli qayıq sürmə' },
+          { en: 'swimming', tr: '[ˈswɪmɪŋ]', az: 'üzgüçülük' },
+          { en: 'table tennis', tr: '[ˈteɪb(ə)l ˈtenɪs]', az: 'stolüstü tennis' },
+          { en: 'track and field', tr: '[træk ænd fiːld]', az: 'yüngül atletika' },
+          { en: 'volleyball', tr: '[ˈvɒlɪbɔːl]', az: 'voleybol' },
+          { en: 'windsurfing', tr: '[ˈwɪndsɜːfɪŋ]', az: 'vindsörfinq' },
+          { en: 'bus pass', tr: '[bʌs pɑːs]', az: 'avtobus kartı, gediş kartı' },
+          { en: 'camera', tr: '[ˈkæmərə]', az: 'fotoaparat, kamera' },
+          { en: 'headphones', tr: '[ˈhedfəʊnz]', az: 'qulaqlıq' },
+          { en: 'keys', tr: '[kiːz]', az: 'açarlar' },
+          { en: 'laptop', tr: '[ˈlæptɒp]', az: 'noutbuk' },
+          { en: 'money', tr: '[ˈmʌnɪ]', az: 'pul' },
+          { en: 'passport', tr: '[ˈpɑːspɔːt]', az: 'pasport' },
+          { en: 'phone', tr: '[fəʊn]', az: 'telefon' },
+          { en: 'portable charger', tr: '[ˈpɔːtəb(ə)l ˈtʃɑːdʒə]', az: 'daşına bilən şarj cihazı' },
+          { en: 'tablet', tr: '[ˈtæblət]', az: 'planşet' }
+        ]
+      },
+      {
+        id: 'g7u1',
+        grade: 7,
+        unit: 'Unit 1',
+        title: 'What Are You Watching?',
+        azTitle: 'Nəyə baxırsan?',
+        emoji: '🎬',
+        words: [
+          { en: 'cartoon', tr: '[kɑːˈtuːn]', az: 'cizgi filmi' },
+          { en: 'comedy', tr: '[ˈkɒmədɪ]', az: 'komediya' },
+          { en: 'cooking show', tr: '[ˈkʊkɪŋ ʃəʊ]', az: 'kulinariya verilişi' },
+          { en: 'documentary', tr: '[ˌdɒkjʊˈmentərɪ]', az: 'sənədli film' },
+          { en: 'drama', tr: '[ˈdrɑːmə]', az: 'dram' },
+          { en: 'game show', tr: '[ɡeɪm ʃəʊ]', az: 'teleoyun, yarışma şousu' },
+          { en: 'reality show', tr: '[rɪˈælɪtɪ ʃəʊ]', az: 'realiti-şou' },
+          { en: 'soap opera', tr: '[səʊp ˈɒpərə]', az: 'serial, "sabun operası"' },
+          { en: 'sports show', tr: '[spɔːts ʃəʊ]', az: 'idman verilişi' },
+          { en: 'talk show', tr: '[tɔːk ʃəʊ]', az: 'tok-şou, söhbət verilişi' },
+          { en: 'streaming series', tr: '[ˈstriːmɪŋ ˈsɪəriːz]', az: 'onlayn platforma serialı' },
+          { en: 'the news', tr: '[ðə njuːz]', az: 'xəbərlər' },
+          { en: 'actor', tr: '[ˈæktə]', az: 'aktyor' },
+          { en: 'camera operator', tr: '[ˈkæmərə ˈɒpəreɪtə]', az: 'çəkiliş üzrə operator' },
+          { en: '(digital) camera', tr: '[(ˈdɪdʒɪtl) ˈkæmərə]', az: '(rəqəmsal) kamera' },
+          { en: 'lights', tr: '[laɪts]', az: 'işıqlar, işıqlandırma' },
+          { en: 'sound engineer', tr: '[saʊnd ˌendʒɪˈnɪə]', az: 'səs rejissoru, səs operatoru' },
+          { en: 'sketch', tr: '[sketʃ]', az: 'eskizini çəkmək; eskiz, qaralama' },
+          { en: 'storyboard', tr: '[ˈstɔːrɪbɔːd]', az: 'hekayə lövhəsi, kadrarxası plan' },
+          { en: 'scene', tr: '[siːn]', az: 'səhnə' },
+          { en: 'background', tr: '[ˈbækɡraʊnd]', az: 'fon, arxa plan' },
+          { en: 'frame', tr: '[freɪm]', az: 'kadr' },
+          { en: 'audition', tr: '[ɔːˈdɪʃ(ə)n]', az: 'sınaq dinləməsi' },
+          { en: 'casting', tr: '[ˈkɑːstɪŋ]', az: 'kastinq (aktyor seçimi)' },
+          { en: 'animator', tr: '[ˈænɪmeɪtə]', az: 'animator (cizgi filmi rəssamı)' },
+          { en: 'concept artist', tr: '[ˈkɒnsept ˈɑːtɪst]', az: 'konsept rəssamı' },
+          { en: 'screenwriter', tr: '[ˈskriːnraɪtə]', az: 'ssenarist, ssenari müəllifi' },
+          { en: 'special effects technician', tr: '[ˈspeʃ(ə)l ɪˈfekts tekˈnɪʃn]', az: 'xüsusi effektlər üzrə texnik' },
+          { en: 'stunt double', tr: '[stʌnt ˈdʌbl]', az: 'dublyor, kaskadyor' },
+          { en: 'average', tr: '[ˈævərɪdʒ]', az: 'orta, ortalama' },
+          { en: 'episode', tr: '[ˈepɪsəʊd]', az: 'epizod, hissə, bölüm, seriya' },
+          { en: 'season', tr: '[ˈsiːz(ə)n]', az: 'mövsüm, sezon' },
+          { en: 'subscribe', tr: '[səbˈskraɪb]', az: 'abunə olmaq' },
+          { en: 'costume', tr: '[ˈkɒstjuːm]', az: 'kostyum, geyim' },
+          { en: 'makeup artist', tr: '[ˈmeɪkʌp ˈɑːtɪst]', az: 'vizajist, qrim ustası' },
+          { en: 'script', tr: '[skrɪpt]', az: 'ssenari' },
+          { en: 'set', tr: '[set]', az: 'set, çəkiliş meydançası' },
+          { en: 'director', tr: '[dɪˈrektə]', az: 'rejissor' }
+        ]
+      },
+      {
+        id: 'g7u2',
+        grade: 7,
+        unit: 'Unit 2',
+        title: 'How Was the Past Different?',
+        azTitle: 'Keçmiş nə ilə fərqlənirdi?',
+        emoji: '⏳',
+        words: [
+          { en: 'cloudy', tr: '[ˈklaʊdɪ]', az: 'buludlu' },
+          { en: 'cold', tr: '[kəʊld]', az: 'soyuq' },
+          { en: 'dry', tr: '[draɪ]', az: 'quru' },
+          { en: 'foggy', tr: '[ˈfɒɡɪ]', az: 'dumanlı' },
+          { en: 'hot', tr: '[hɒt]', az: 'isti' },
+          { en: 'icy', tr: '[ˈaɪsɪ]', az: 'buz kimi soyuq' },
+          { en: 'rainy', tr: '[ˈreɪnɪ]', az: 'yağışlı' },
+          { en: 'snowy', tr: '[ˈsnəʊɪ]', az: 'qarlı' },
+          { en: 'stormy', tr: '[ˈstɔːmɪ]', az: 'fırtınalı, qasırğalı' },
+          { en: 'sunny', tr: '[ˈsʌnɪ]', az: 'günəşli' },
+          { en: 'warm', tr: '[wɔːm]', az: 'ilıq, isti, mülayim' },
+          { en: 'wet', tr: '[wet]', az: 'rütubətli, yağışlı' },
+          { en: 'windy', tr: '[ˈwɪndɪ]', az: 'küləkli' },
+          { en: 'blanket', tr: '[ˈblæŋkɪt]', az: 'yorğan, adyal, örtük' },
+          { en: 'bowl', tr: '[bəʊl]', az: 'kasa, dərin boşqab' },
+          { en: 'comb', tr: '[kəʊm]', az: 'daraq (düz)' },
+          { en: 'cup', tr: '[kʌp]', az: 'fincan' },
+          { en: 'fork', tr: '[fɔːk]', az: 'çəngəl' },
+          { en: 'hairbrush', tr: '[ˈheəbrʌʃ]', az: 'daraq (fırça)' },
+          { en: 'knife', tr: '[naɪf]', az: 'bıçaq' },
+          { en: 'lamp', tr: '[læmp]', az: 'lampa' },
+          { en: 'mirror', tr: '[ˈmɪrə]', az: 'güzgü' },
+          { en: 'pillow', tr: '[ˈpɪləʊ]', az: 'balış, yastıq' },
+          { en: 'plate', tr: '[pleɪt]', az: 'boşqab' },
+          { en: 'scissors', tr: '[ˈsɪzəz]', az: 'qayçı' },
+          { en: 'spoon', tr: '[spuːn]', az: 'qaşıq' },
+          { en: 'toothbrush', tr: '[ˈtuːθbrʌʃ]', az: 'diş fırçası' },
+          { en: 'journey', tr: '[ˈdʒɜːnɪ]', az: 'səyahət, yolculuq' },
+          { en: 'muddy', tr: '[ˈmʌdɪ]', az: 'palçıqlı' },
+          { en: 'challenge', tr: '[ˈtʃælɪndʒ]', az: 'çətinlik, sınaq' },
+          { en: 'shallow', tr: '[ˈʃæləʊ]', az: 'dayaz' },
+          { en: 'wagon', tr: '[ˈwæɡən]', az: 'yük vaqonu' },
+          { en: 'oxen', tr: '[ˈɒks(ə)n]', az: 'öküzlər' },
+          { en: 'pioneer', tr: '[ˌpaɪəˈnɪə]', az: 'ilk məskunlaşan, pioner' },
+          { en: 'conquistador', tr: '[kɒnˈkwɪstədɔː]', az: 'konkistador (ispan döyüşçüsü)' },
+          { en: 'raft', tr: '[rɑːft]', az: 'sal, kiçik qayıq' },
+          { en: 'battle', tr: '[ˈbætl]', az: 'döyüş, savaş' },
+          { en: 'myth', tr: '[mɪθ]', az: 'mif, əfsanə' },
+          { en: 'quest', tr: '[kwest]', az: 'axtarış, tapşırıq' }
+        ]
+      },
+      {
+        id: 'g7u3',
+        grade: 7,
+        unit: 'Unit 3',
+        title: 'What Do Stories Teach Us?',
+        azTitle: 'Hekayələr bizə nə öyrədir?',
+        emoji: '🎭',
+        words: [
+          { en: 'angry', tr: '[ˈæŋɡrɪ]', az: 'əsəbi, qəzəbli' },
+          { en: 'bored', tr: '[bɔːd]', az: 'darıxmış, bezmiş' },
+          { en: 'embarrassed', tr: '[ɪmˈbærəst]', az: 'utanmış, pərt olmuş' },
+          { en: 'tired', tr: '[ˈtaɪəd]', az: 'yorğun, əldən düşmüş' },
+          { en: 'surprised', tr: '[səˈpraɪzd]', az: 'təəccüblənmiş, heyran qalmış' },
+          { en: 'worried', tr: '[ˈwʌrɪd]', az: 'narahat' },
+          { en: 'lonely', tr: '[ˈləʊnlɪ]', az: 'tənha, yalqız' },
+          { en: 'afraid', tr: '[əˈfreɪd]', az: 'qorxmuş' },
+          { en: 'upset', tr: '[ʌpˈset]', az: 'məyus, kefsiz' },
+          { en: 'excited', tr: '[ɪkˈsaɪtɪd]', az: 'həyəcanlı, sevincli' },
+          { en: 'nervous', tr: '[ˈnɜːvəs]', az: 'həyəcanlı, gərgin' },
+          { en: 'across', tr: '[əˈkrɒs]', az: 'qarşı tərəfə' },
+          { en: 'along', tr: '[əˈlɒŋ]', az: 'boyunca' },
+          { en: 'between', tr: '[bɪˈtwiːn]', az: 'arasında' },
+          { en: 'down', tr: '[daʊn]', az: 'aşağı, aşağıya doğru' },
+          { en: 'into', tr: '[ˈɪntə]', az: 'içinə' },
+          { en: 'off', tr: '[ɒf]', az: '-dan, -dən (düşmək, çıxmaq)' },
+          { en: 'out of', tr: '[aʊt əv]', az: 'içindən' },
+          { en: 'over', tr: '[ˈəʊvə]', az: 'üzərindən, yuxarısından' },
+          { en: 'past', tr: '[pɑːst]', az: 'yanından' },
+          { en: 'through', tr: '[θruː]', az: 'içindən, arasından' },
+          { en: 'under', tr: '[ˈʌndə]', az: 'altında, aşağısında' },
+          { en: 'up', tr: '[ʌp]', az: 'yuxarı, yuxarıya doğru' },
+          { en: 'ogre', tr: '[ˈəʊɡə(r)]', az: 'div, qulyabanı' },
+          { en: 'jungle', tr: '[ˈdʒʌŋɡl]', az: 'cəngəllik' },
+          { en: 'foolish', tr: '[ˈfuːlɪʃ]', az: 'axmaq, ağılsız' },
+          { en: 'present', tr: '[ˈpreznt]', az: 'hədiyyə' },
+          { en: 'trap', tr: '[træp]', az: 'tələ' },
+          { en: 'protect', tr: '[prəˈtekt]', az: 'qorumaq' }
+        ]
+      },
+      {
+        id: 'g7u4',
+        grade: 7,
+        unit: 'Unit 4',
+        title: 'What Do You Value Most?',
+        azTitle: 'Ən çox nəyə dəyər verirsən?',
+        emoji: '💎',
+        words: [
+          { en: 'pay', tr: '[peɪ]', az: 'ödəmək' },
+          { en: 'spend', tr: '[spend]', az: 'xərcləmək' },
+          { en: 'save', tr: '[seɪv]', az: 'qənaət etmək' },
+          { en: 'cost', tr: '[kɒst]', az: 'qiyməti olmaq, başa gəlmək' },
+          { en: 'earn', tr: '[ɜːn]', az: 'qazanmaq' },
+          { en: 'owe', tr: '[əʊ]', az: 'borclu olmaq' },
+          { en: 'sell', tr: '[sel]', az: 'satmaq' },
+          { en: 'lend', tr: '[lend]', az: 'borc vermək' },
+          { en: 'borrow', tr: '[ˈbɒrəʊ]', az: 'borc almaq' },
+          { en: 'change', tr: '[tʃeɪndʒ]', az: 'xırdalamaq, dəyişmək' },
+          { en: 'thrift store', tr: '[ˈθrɪft stɔː]', az: 'ikinci əl mallar dükanı' },
+          { en: 'houseboat', tr: '[ˈhaʊsbəʊt]', az: 'üzən ev' },
+          { en: 'cell phone', tr: '[sel fəʊn]', az: 'mobil telefon' },
+          { en: 'solar power', tr: '[ˈsəʊlə ˈpaʊə]', az: 'günəş enerjisi' },
+          { en: 'stove', tr: '[stəʊv]', az: 'mətbəx plitəsi, soba' },
+          { en: 'fuel', tr: '[ˈfjuːəl]', az: 'yanacaq' },
+          { en: 'caregiver', tr: '[ˈkeəˌɡɪvə]', az: 'baxıcı, qayğı göstərən şəxs' },
+          { en: 'firefighter', tr: '[ˈfaɪəˌfaɪtə]', az: 'yanğınsöndürən' },
+          { en: 'garbage collector', tr: '[ˈɡɑːbɪdʒ kəˈlektə]', az: 'zibil yığan, təmizlik işçisi' }
+        ]
+      }
+    ];
+
+    // Flatten all words for distractors and "Hamısı" mode
+    const ALL_WORDS = UNITS.flatMap(u =>
+      u.words.map(w => ({ ...w, unitLabel: `Grade ${u.grade} • ${u.unit}: ${u.title}` }))
+    );
+
+    // =========================================================================
+    // AUDIO ENGINE (Web Audio API - No external files needed)
+    // =========================================================================
+    let soundEnabled = true;
+    let audioCtx = null;
+
+    function getAudioCtx() {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+      return audioCtx;
+    }
+
+    function playTone(freq, type, startTime, duration, volume = 0.14) {
+      if (!soundEnabled) return;
+      try {
+        const ctx = getAudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, ctx.currentTime + startTime);
+        gain.gain.setValueAtTime(volume, ctx.currentTime + startTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + startTime + duration);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(ctx.currentTime + startTime);
+        osc.stop(ctx.currentTime + startTime + duration);
+      } catch (e) {}
+    }
+
+    function playCorrectSound() {
+      playTone(523.25, 'sine', 0, 0.12, 0.16);
+      playTone(659.25, 'sine', 0.08, 0.16, 0.16);
+      playTone(783.99, 'triangle', 0.16, 0.25, 0.14);
+    }
+
+    function playWrongSound() {
+      playTone(260, 'sawtooth', 0, 0.15, 0.09);
+      playTone(195, 'sawtooth', 0.12, 0.25, 0.09);
+    }
+
+    function playClickSound() {
+      playTone(440, 'sine', 0, 0.05, 0.07);
+    }
+
+    function playFinishSound() {
+      playTone(523.25, 'triangle', 0, 0.14, 0.15);
+      playTone(659.25, 'triangle', 0.12, 0.14, 0.15);
+      playTone(783.99, 'triangle', 0.24, 0.14, 0.15);
+      playTone(1046.5, 'sine', 0.36, 0.4, 0.18);
+    }
+
+    // Speech Synthesis (English pronunciation)
+    function speakWord(text) {
+      if (!('speechSynthesis' in window)) return;
+      try {
+        window.speechSynthesis.cancel();
+        const cleaned = text.replace(/\.\.\./g, '').replace(/=.*/, '').trim();
+        const utter = new SpeechSynthesisUtterance(cleaned);
+        utter.lang = 'en-US';
+        utter.rate = 0.92;
+        window.speechSynthesis.speak(utter);
+      } catch (e) {}
+    }
+
+    // =========================================================================
+    // STATE MANAGEMENT
+    // =========================================================================
+    let state = {
+      xp: Number(localStorage.getItem('wg_xp') || 0),
+      streak: 0,
+      maxStreak: 0,
+      hearts: 5,
+      currentUnitId: null,
+      questions: [],
+      currentIndex: 0,
+      correctCount: 0,
+      selectedOptionIndex: null,
+      answered: false,
+      currentOptions: []
+    };
+
+    // DOM Elements
+    const homeScreen = document.getElementById('homeScreen');
+    const quizScreen = document.getElementById('quizScreen');
+    const resultScreen = document.getElementById('resultScreen');
+
+    const grade5Grid = document.getElementById('grade5Grid');
+    const grade6Grid = document.getElementById('grade6Grid');
+    const grade7Grid = document.getElementById('grade7Grid');
+    const allWordsSubtitle = document.getElementById('allWordsSubtitle');
+
+    const streakCountEl = document.getElementById('streakCount');
+    const xpCountEl = document.getElementById('xpCount');
+    const heartsCountEl = document.getElementById('heartsCount');
+
+    const progressBar = document.getElementById('progressBar');
+    const progressText = document.getElementById('progressText');
+    const unitBadge = document.getElementById('unitBadge');
+    const englishWordEl = document.getElementById('englishWord');
+    const phoneticTextEl = document.getElementById('phoneticText');
+    const optionsContainer = document.getElementById('optionsContainer');
+    const feedbackBar = document.getElementById('feedbackBar');
+    const feedbackContent = document.getElementById('feedbackContent');
+    const checkNextBtn = document.getElementById('checkNextBtn');
+    const questionCard = document.getElementById('questionCard');
+
+    // Utility: Shuffle array (Fisher-Yates)
+    function shuffle(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function updateHeaderStats() {
+      streakCountEl.textContent = state.streak;
+      xpCountEl.textContent = state.xp;
+      heartsCountEl.textContent = state.hearts;
+      localStorage.setItem('wg_xp', state.xp);
+    }
+
+    function showScreen(screen) {
+      homeScreen.classList.add('hidden');
+      quizScreen.classList.add('hidden');
+      resultScreen.classList.add('hidden');
+      screen.classList.remove('hidden');
+    }
+
+    // =========================================================================
+    // RENDER HOME SCREEN
+    // =========================================================================
+    function renderHome() {
+      allWordsSubtitle.textContent = `${UNITS.length} bölmə • cəmi ${ALL_WORDS.length} söz (qarışıq)`;
+      grade5Grid.innerHTML = '';
+      grade6Grid.innerHTML = '';
+      grade7Grid.innerHTML = '';
+
+      UNITS.forEach(u => {
+        const card = document.createElement('button');
+        card.className = 'duo-card rounded-2xl p-4 text-left flex flex-col justify-between gap-3 w-full';
+        card.innerHTML = `
+          <div class="flex items-start justify-between gap-2">
+            <div class="w-11 h-11 rounded-xl bg-slate-900/70 border border-white/10 flex items-center justify-center text-2xl">
+              ${u.emoji}
+            </div>
+            <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-white/10 text-slate-300">${u.words.length} söz</span>
+          </div>
+          <div>
+            <div class="text-[11px] font-bold uppercase tracking-wider text-[#7ae829]">Grade ${u.grade} • ${u.unit}</div>
+            <div class="font-bold text-white text-base leading-snug mt-0.5">${u.title}</div>
+            <div class="text-xs text-slate-400 mt-0.5">${u.azTitle}</div>
+          </div>
+        `;
+        card.addEventListener('click', () => {
+          playClickSound();
+          startQuiz(u.id);
+        });
+
+        if (u.grade === 5) grade5Grid.appendChild(card);
+        else if (u.grade === 6) grade6Grid.appendChild(card);
+        else if (u.grade === 7) grade7Grid.appendChild(card);
+      });
+    }
+
+    // =========================================================================
+    // QUIZ LOGIC
+    // =========================================================================
+    function startQuiz(unitId) {
+      state.currentUnitId = unitId;
+      state.currentIndex = 0;
+      state.correctCount = 0;
+      state.streak = 0;
+      state.maxStreak = 0;
+      state.hearts = 5;
+      state.selectedOptionIndex = null;
+      state.answered = false;
+
+      if (unitId === 'all') {
+        state.questions = shuffle(ALL_WORDS);
+      } else {
+        const unit = UNITS.find(u => u.id === unitId);
+        state.questions = shuffle(
+          unit.words.map(w => ({ ...w, unitLabel: `Grade ${unit.grade} • ${unit.unit}: ${unit.title}` }))
+        );
+      }
+
+      updateHeaderStats();
+      showScreen(quizScreen);
+      renderQuestion();
+    }
+
+    function renderQuestion() {
+      const q = state.questions[state.currentIndex];
+      state.selectedOptionIndex = null;
+      state.answered = false;
+
+      // Update progress
+      const pct = ((state.currentIndex) / state.questions.length) * 100;
+      progressBar.style.width = `${pct}%`;
+      progressText.textContent = `${state.currentIndex + 1}/${state.questions.length}`;
+
+      unitBadge.textContent = q.unitLabel;
+      englishWordEl.textContent = q.en;
+      phoneticTextEl.textContent = q.tr;
+
+      // Build 4 options (1 correct + 3 unique distractors)
+      const distractorPool = shuffle(ALL_WORDS.filter(w => w.az.toLowerCase() !== q.az.toLowerCase()));
+      const distractors = [];
+      for (const item of distractorPool) {
+        if (!distractors.some(d => d.az.toLowerCase() === item.az.toLowerCase())) {
+          distractors.push(item);
+        }
+        if (distractors.length === 3) break;
+      }
+
+      state.currentOptions = shuffle([
+        { text: q.az, isCorrect: true },
+        ...distractors.map(d => ({ text: d.az, isCorrect: false }))
+      ]);
+
+      optionsContainer.innerHTML = '';
+      state.currentOptions.forEach((opt, idx) => {
+        const btn = document.createElement('button');
+        btn.className = 'duo-btn duo-option rounded-2xl p-4 text-left flex items-center gap-3 w-full';
+        btn.dataset.index = idx;
+        btn.innerHTML = `
+          <span class="w-8 h-8 rounded-lg bg-white/10 border border-white/10 flex items-center justify-center text-xs font-extrabold text-slate-300 shrink-0">${idx + 1}</span>
+          <span class="font-semibold text-sm sm:text-base leading-snug">${opt.text}</span>
+        `;
+        btn.addEventListener('click', () => selectOption(idx));
+        optionsContainer.appendChild(btn);
+      });
+
+      // Reset feedback bar
+      feedbackBar.className = 'mt-5 rounded-3xl p-4 sm:p-5 border transition-all duration-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-slate-900/60 border-white/10';
+      feedbackContent.innerHTML = `<div class="text-slate-400 text-sm font-medium">Düzgün cavabı seçin (klaviatura: 1-4)</div>`;
+      checkNextBtn.textContent = 'Yoxla';
+      checkNextBtn.className = 'duo-btn duo-green px-7 py-3.5 rounded-2xl font-extrabold text-sm sm:text-base tracking-wide disabled:opacity-40 disabled:cursor-not-allowed disabled:shadow-none w-full sm:w-auto';
+      checkNextBtn.disabled = true;
+
+      questionCard.classList.remove('animate-fade-in', 'animate-shake');
+      void questionCard.offsetWidth;
+      questionCard.classList.add('animate-fade-in');
+    }
+
+    function selectOption(idx) {
+      if (state.answered) return;
+      playClickSound();
+      state.selectedOptionIndex = idx;
+
+      const buttons = optionsContainer.querySelectorAll('button');
+      buttons.forEach((btn, i) => {
+        btn.classList.toggle('selected', i === idx);
+      });
+
+      checkNextBtn.disabled = false;
+    }
+
+    function checkAnswer() {
+      if (state.selectedOptionIndex === null || state.answered) return;
+      state.answered = true;
+
+      const buttons = optionsContainer.querySelectorAll('button');
+      const selectedOpt = state.currentOptions[state.selectedOptionIndex];
+      const correctIdx = state.currentOptions.findIndex(o => o.isCorrect);
+
+      buttons.forEach(btn => btn.disabled = true);
+
+      if (selectedOpt.isCorrect) {
+        playCorrectSound();
+        buttons[state.selectedOptionIndex].classList.remove('selected');
+        buttons[state.selectedOptionIndex].classList.add('correct', 'animate-pop');
+
+        state.correctCount++;
+        state.streak++;
+        if (state.streak > state.maxStreak) state.maxStreak = state.streak;
+        state.xp += 10;
+        updateHeaderStats();
+
+        feedbackBar.className = 'mt-5 rounded-3xl p-4 sm:p-5 border transition-all duration-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-[#58cc02]/15 border-[#58cc02]/40';
+        feedbackContent.innerHTML = `
+          <div class="w-10 h-10 rounded-full bg-[#58cc02] flex items-center justify-center text-white font-black text-xl shrink-0">✓</div>
+          <div>
+            <div class="font-extrabold text-[#7ae829] text-base">Əla! Düzgündür!</div>
+            <div class="text-xs text-lime-200/80 font-medium">+10 XP qazandınız • Ardıcıllıq: ${state.streak}</div>
+          </div>
+        `;
+        checkNextBtn.className = 'duo-btn duo-green px-7 py-3.5 rounded-2xl font-extrabold text-sm sm:text-base tracking-wide w-full sm:w-auto';
+      } else {
+        playWrongSound();
+        buttons[state.selectedOptionIndex].classList.remove('selected');
+        buttons[state.selectedOptionIndex].classList.add('wrong');
+        buttons[correctIdx].classList.add('correct');
+
+        questionCard.classList.remove('animate-shake');
+        void questionCard.offsetWidth;
+        questionCard.classList.add('animate-shake');
+
+        state.streak = 0;
+        state.hearts = Math.max(0, state.hearts - 1);
+        updateHeaderStats();
+
+        const correctText = state.currentOptions[correctIdx].text;
+        feedbackBar.className = 'mt-5 rounded-3xl p-4 sm:p-5 border transition-all duration-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-rose-500/15 border-rose-500/40';
+        feedbackContent.innerHTML = `
+          <div class="w-10 h-10 rounded-full bg-[#ff4b4b] flex items-center justify-center text-white font-black text-xl shrink-0">✕</div>
+          <div>
+            <div class="font-extrabold text-rose-400 text-base">Təəssüf, yanlışdır!</div>
+            <div class="text-xs text-rose-200/90 font-medium">Düzgün cavab: <span class="font-bold text-white">${correctText}</span></div>
+          </div>
+        `;
+        checkNextBtn.className = 'duo-btn duo-red px-7 py-3.5 rounded-2xl font-extrabold text-sm sm:text-base tracking-wide w-full sm:w-auto';
+      }
+
+      const isLast = state.currentIndex >= state.questions.length - 1 || state.hearts === 0;
+      checkNextBtn.textContent = isLast ? 'Nəticəyə bax' : 'Davam et';
+    }
+
+    function nextStep() {
+      if (!state.answered) {
+        checkAnswer();
+        return;
+      }
+
+      if (state.hearts === 0 || state.currentIndex >= state.questions.length - 1) {
+        finishQuiz();
+      } else {
+        state.currentIndex++;
+        renderQuestion();
+      }
+    }
+
+    function finishQuiz() {
+      playFinishSound();
+      progressBar.style.width = '100%';
+
+      const totalAnswered = state.hearts === 0 ? (state.currentIndex + 1) : state.questions.length;
+      const accuracy = totalAnswered > 0 ? Math.round((state.correctCount / totalAnswered) * 100) : 0;
+      const earnedXP = state.correctCount * 10;
+
+      document.getElementById('resultXP').textContent = `+${earnedXP}`;
+      document.getElementById('resultAccuracy').textContent = `${accuracy}%`;
+      document.getElementById('resultStreak').textContent = state.maxStreak;
+
+      if (state.hearts === 0) {
+        document.getElementById('resultEmoji').textContent = '💔';
+        document.getElementById('resultTitle').textContent = 'Canlarınız bitdi!';
+        document.getElementById('resultSubtitle').textContent = `${state.correctCount} suala düzgün cavab verdiniz. Yenidən cəhd edin!`;
+      } else if (accuracy >= 80) {
+        document.getElementById('resultEmoji').textContent = '🏆';
+        document.getElementById('resultTitle').textContent = 'Mükəmməl nəticə!';
+        document.getElementById('resultSubtitle').textContent = `${totalAnswered} sualdan ${state.correctCount} dənəsini düzgün tapdınız!`;
+      } else {
+        document.getElementById('resultEmoji').textContent = '🎯';
+        document.getElementById('resultTitle').textContent = 'Yaxşı iş!';
+        document.getElementById('resultSubtitle').textContent = `${totalAnswered} sualdan ${state.correctCount} dənəsini düzgün tapdınız. Təkrar məşq edin!`;
+      }
+
+      showScreen(resultScreen);
+    }
+
+    // =========================================================================
+    // EVENT LISTENERS
+    // =========================================================================
+    document.getElementById('startAllBtn').addEventListener('click', () => {
+      playClickSound();
+      startQuiz('all');
+    });
+
+    document.getElementById('homeBtn').addEventListener('click', () => {
+      playClickSound();
+      showScreen(homeScreen);
+    });
+
+    document.getElementById('exitQuizBtn').addEventListener('click', () => {
+      playClickSound();
+      showScreen(homeScreen);
+    });
+
+    document.getElementById('backToUnitsBtn').addEventListener('click', () => {
+      playClickSound();
+      showScreen(homeScreen);
+    });
+
+    document.getElementById('retryBtn').addEventListener('click', () => {
+      playClickSound();
+      startQuiz(state.currentUnitId || 'all');
+    });
+
+    document.getElementById('speakBtn').addEventListener('click', () => {
+      const q = state.questions[state.currentIndex];
+      if (q) speakWord(q.en);
+    });
+
+    document.getElementById('soundToggle').addEventListener('click', () => {
+      soundEnabled = !soundEnabled;
+      document.getElementById('soundOnIcon').classList.toggle('hidden', !soundEnabled);
+      document.getElementById('soundOffIcon').classList.toggle('hidden', soundEnabled);
+    });
+
+    checkNextBtn.addEventListener('click', nextStep);
+
+    // Keyboard shortcuts (1-4 to select, Enter to check/continue)
+    document.addEventListener('keydown', (e) => {
+      if (quizScreen.classList.contains('hidden')) return;
+      if (['1', '2', '3', '4'].includes(e.key)) {
+        const idx = parseInt(e.key, 10) - 1;
+        if (idx < state.currentOptions.length) selectOption(idx);
+      } else if (e.key === 'Enter' && !checkNextBtn.disabled) {
+        nextStep();
+      }
+    });
+
+    // Init
+    updateHeaderStats();
+    renderHome();
+  </script>
+</body>
+</html>
