@@ -378,7 +378,7 @@
     </div>
 
     <div style="font-size:12px;color:#94a3b8;margin-bottom:6px;text-align:left;">
-      1. Bu <b>m10</b> nömrəsinə <b>2.99 AZN</b> göndər:
+      1. Bu <b>m10</b> nömrəsinə <b>1.99 AZN</b> göndər:
     </div>
     <div class="m10-box">
       <div class="m10-num" id="m10Number">077 383 19 31</div>
@@ -1037,8 +1037,59 @@ const UNIT_EMOJIS = {
 
   const ALL_WORDS = UNITS.flatMap(u => u.words);
   const LS_KEY = "vocabduo_az_stats_full";
+  const HEARTS_KEY = "vocabduo_az_hearts";
+  const MAX_HEARTS = 5;
+
   let stats = JSON.parse(localStorage.getItem(LS_KEY) || '{"xp":0,"known":0,"streak":0}');
   let currentUser = null;
+  let isPremium = false;
+  let unsubUserPremium = null;
+
+  function todayStr() {
+    return new Date().toISOString().slice(0, 10);
+  }
+  function loadHearts() {
+    const saved = JSON.parse(localStorage.getItem(HEARTS_KEY) || "null");
+    if (!saved || saved.date !== todayStr()) {
+      const fresh = { date: todayStr(), count: MAX_HEARTS };
+      localStorage.setItem(HEARTS_KEY, JSON.stringify(fresh));
+      return fresh;
+    }
+    return saved;
+  }
+  let heartsData = loadHearts();
+
+  // Yuxarı menyuya avtomatik ❤️ can göstəricisi əlavə et
+  const headerRight = document.querySelector(".header-right");
+  const heartsChip = document.createElement("div");
+  heartsChip.className = "stat-chip";
+  heartsChip.id = "heartsChip";
+  heartsChip.style.cursor = "pointer";
+  heartsChip.innerHTML = `❤️ <span id="heartsVal">${MAX_HEARTS}</span>`;
+  if (headerRight) {
+    const openPrem = document.getElementById("openPremiumBtn");
+    headerRight.insertBefore(heartsChip, openPrem || headerRight.firstChild);
+  }
+
+  function updateHeartsUI() {
+    const el = document.getElementById("heartsVal");
+    const premBtn = document.getElementById("openPremiumBtn");
+    if (el) el.textContent = isPremium ? "∞" : heartsData.count;
+    if (premBtn) premBtn.textContent = isPremium ? "💎 Aktiv" : "💎 Premium";
+  }
+  function spendHeart() {
+    if (isPremium) return true;
+    heartsData = loadHearts();
+    heartsData.count = Math.max(0, heartsData.count - 1);
+    localStorage.setItem(HEARTS_KEY, JSON.stringify(heartsData));
+    updateHeartsUI();
+    return heartsData.count > 0;
+  }
+  function openPremium() {
+    const pm = document.getElementById("premiumModal");
+    if (pm) pm.classList.remove("hidden");
+  }
+  heartsChip.onclick = () => { if (!isPremium) openPremium(); };
 
   function saveLocalStats() {
     localStorage.setItem(LS_KEY, JSON.stringify(stats));
@@ -1060,6 +1111,7 @@ const UNIT_EMOJIS = {
     } catch (e) {}
   }
   saveLocalStats();
+  updateHeartsUI();
 
   let toastTimer;
   function toast(msg, type = "") {
@@ -1084,23 +1136,38 @@ const UNIT_EMOJIS = {
 
   onAuthStateChanged(auth, async (user) => {
     currentUser = user;
+    if (unsubUserPremium) { unsubUserPremium(); unsubUserPremium = null; }
+
     if (user) {
       loginBtn.classList.add("hidden");
       userChip.classList.remove("hidden");
       document.getElementById("userName").textContent = (user.displayName || "Oyunçu").split(" ")[0];
       document.getElementById("userAvatar").src = user.photoURL || "https://via.placeholder.com/28";
-      try {
-        const snap = await getDoc(doc(db, "leaderboard", user.uid));
+
+      // Real-time isPremium yoxlaması (Firestore-da isPremium: true edən kimi açılır)
+      unsubUserPremium = onSnapshot(doc(db, "leaderboard", user.uid), (snap) => {
         if (snap.exists()) {
           const d = snap.data();
           stats.xp = Math.max(stats.xp, d.xp || 0);
           stats.known = Math.max(stats.known, d.known || 0);
           stats.streak = Math.max(stats.streak, d.streak || 0);
           saveLocalStats();
+
+          const wasPrem = isPremium;
+          isPremium = d.isPremium === true;
+          updateHeartsUI();
+          renderUnits();
+          if (!wasPrem && isPremium) {
+            toast("💎 Premium aktiv edildi! Limitsiz öyrən!", "ok");
+          }
         }
-        await syncStatsToCloud();
-      } catch (e) {}
+      });
+
+      await syncStatsToCloud();
     } else {
+      isPremium = false;
+      updateHeartsUI();
+      renderUnits();
       loginBtn.classList.remove("hidden");
       userChip.classList.add("hidden");
     }
@@ -1118,19 +1185,33 @@ const UNIT_EMOJIS = {
 
   document.getElementById("allWordsSub").textContent = `${UNITS.length} bölmə • cəmi ${ALL_WORDS.length} söz (qarışıq)`;
   const unitsContainer = document.getElementById("unitsContainer");
-  [...new Set(UNITS.map(u => u.grade))].forEach(grade => {
-    const section = document.createElement("div");
-    section.innerHTML = `<div class="grade-header"><span class="grade-tag">${grade}</span><span class="grade-title">${grade} bölmələri</span></div><div class="unit-grid"></div>`;
-    const grid = section.querySelector(".unit-grid");
-    UNITS.filter(u => u.grade === grade).forEach(u => {
-      const card = document.createElement("div");
-      card.className = "unit-card";
-      card.innerHTML = `<div class="unit-top"><span class="unit-emoji">${u.emoji}</span><span class="unit-count">${u.words.length} söz</span></div><div class="unit-meta">${u.grade} • ${u.unit}</div><div class="unit-name">${u.title}</div>`;
-      card.onclick = () => startQuiz(u.title, u.words);
-      grid.appendChild(card);
+
+  function renderUnits() {
+    unitsContainer.innerHTML = "";
+    [...new Set(UNITS.map(u => u.grade))].forEach(grade => {
+      const isLockedGrade = !isPremium && grade === "GRADE 7";
+      const section = document.createElement("div");
+      section.innerHTML = `<div class="grade-header"><span class="grade-tag">${grade}</span><span class="grade-title">${grade} bölmələri ${isLockedGrade ? "🔒 Premium" : ""}</span></div><div class="unit-grid"></div>`;
+      const grid = section.querySelector(".unit-grid");
+      UNITS.filter(u => u.grade === grade).forEach(u => {
+        const card = document.createElement("div");
+        card.className = "unit-card";
+        if (isLockedGrade) card.style.opacity = "0.75";
+        card.innerHTML = `<div class="unit-top"><span class="unit-emoji">${isLockedGrade ? "🔒" : u.emoji}</span><span class="unit-count">${u.words.length} söz</span></div><div class="unit-meta">${u.grade} • ${u.unit}</div><div class="unit-name">${u.title}</div>`;
+        card.onclick = () => {
+          if (isLockedGrade) {
+            toast("Bu bölmə Premium üçündür!", "err");
+            openPremium();
+            return;
+          }
+          startQuiz(u.title, u.words);
+        };
+        grid.appendChild(card);
+      });
+      unitsContainer.appendChild(section);
     });
-    unitsContainer.appendChild(section);
-  });
+  }
+  renderUnits();
 
   const shuffle = arr => [...arr].sort(() => Math.random() - 0.5);
   function getOptions(w) {
@@ -1142,6 +1223,12 @@ const UNIT_EMOJIS = {
   document.getElementById("startAllBtn").onclick = () => startQuiz("Hamısı (Bütün sözlər)", ALL_WORDS);
 
   function startQuiz(title, words) {
+    heartsData = loadHearts();
+    if (!isPremium && heartsData.count <= 0) {
+      toast("Günlük 5 canın bitib! Limitsiz üçün Premium al.", "err");
+      openPremium();
+      return;
+    }
     quizWords = shuffle(words);
     quizIdx = 0;
     document.getElementById("quizUnitTitle").textContent = title;
@@ -1176,6 +1263,11 @@ const UNIT_EMOJIS = {
           btn.classList.add("wrong");
           buttons.forEach(b => { if (b.textContent === w[2]) b.classList.add("correct"); });
           stats.streak = 0; saveLocalStats();
+          const hasHeart = spendHeart();
+          if (!hasHeart) {
+            toast("Canın bitdi! Limitsiz can üçün Premium aktiv et.", "err");
+            setTimeout(() => openPremium(), 600);
+          }
         }
         document.getElementById("nextBtn").classList.remove("hidden");
       };
@@ -1184,6 +1276,12 @@ const UNIT_EMOJIS = {
   }
 
   document.getElementById("nextBtn").onclick = () => {
+    heartsData = loadHearts();
+    if (!isPremium && heartsData.count <= 0) {
+      toast("Canın bitdi! Limitsiz üçün Premium al.", "err");
+      openPremium();
+      return;
+    }
     quizIdx++;
     if (quizIdx >= quizWords.length) { toast("Bölmə bitdi! 🎉", "ok"); showView("homeView"); }
     else renderQuestion();
@@ -1205,8 +1303,9 @@ const UNIT_EMOJIS = {
       list.innerHTML = ""; let rank = 1;
       snap.forEach(docSnap => {
         const d = docSnap.data();
+        const premBadge = d.isPremium ? " 💎" : "";
         const row = document.createElement("div"); row.className = "lb-row";
-        row.innerHTML = `<div class="lb-left"><span class="lb-rank">#${rank++}</span><div><div style="font-weight:800;">${d.name || "Oyunçu"}</div><div style="font-size:12px;color:var(--muted);">✅ ${d.known || 0} söz • 🔥 ${d.streak || 0}</div></div></div><div class="lb-score">⚡ ${d.xp || 0} XP</div>`;
+        row.innerHTML = `<div class="lb-left"><span class="lb-rank">#${rank++}</span><div><div style="font-weight:800;">${(d.name || "Oyunçu") + premBadge}</div><div style="font-size:12px;color:var(--muted);">✅ ${d.known || 0} söz • 🔥 ${d.streak || 0}</div></div></div><div class="lb-score">⚡ ${d.xp || 0} XP</div>`;
         list.appendChild(row);
       });
     }, (err) => { document.getElementById("lbList").innerHTML = `<div style="color:#fca5a5;text-align:center;">Xəta: ${err.code}</div>`; });
@@ -1214,7 +1313,7 @@ const UNIT_EMOJIS = {
 
   let unsubRooms = null, unsubCurrentRoom = null, currentRoomCode = null, myRole = null, vsTimerInt = null, pendingJoinRoom = null;
   const myUid = () => currentUser ? currentUser.uid : (localStorage.getItem("guest_uid") || (() => { const g = "g_" + Math.random().toString(36).slice(2, 9); localStorage.setItem("guest_uid", g); return g; })());
-  const myName = () => currentUser ? (currentUser.displayName || "Oyunçu") : "Qonaq_" + myUid().slice(-3);
+  const myName = () => (currentUser ? (currentUser.displayName || "Oyunçu") : "Qonaq_" + myUid().slice(-3)) + (isPremium ? " 💎" : "");
 
   document.getElementById("openVsBtn").onclick = () => {
     showView("vsView");
@@ -1311,7 +1410,7 @@ const UNIT_EMOJIS = {
   const premiumModal = document.getElementById("premiumModal");
   const copyM10Btn = document.getElementById("copyM10Btn");
 
-  if (openPremiumBtn) openPremiumBtn.onclick = () => premiumModal.classList.remove("hidden");
+  if (openPremiumBtn) openPremiumBtn.onclick = openPremium;
   if (closePremiumBtn) closePremiumBtn.onclick = () => premiumModal.classList.add("hidden");
   if (premiumModal) {
     premiumModal.onclick = (e) => {
