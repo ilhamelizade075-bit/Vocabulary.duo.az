@@ -1427,6 +1427,81 @@ const UNIT_EMOJIS = {
       });
     };
   }
+
+  // 🛠️ YALNIZ SƏNƏ GÖRÜNƏN ADMİN PANEL
+  const ADMIN_EMAIL = "senin.mailin@gmail.com"; // <-- BURA ÖZ GMAIL-İNİ YAZ
+
+  const adminBtn = document.createElement("button");
+  adminBtn.className = "premium-btn hidden";
+  adminBtn.style.background = "linear-gradient(135deg, #6366f1, #4f46e5)";
+  adminBtn.style.color = "#fff";
+  adminBtn.style.boxShadow = "0 3px 0 #312e81";
+  adminBtn.textContent = "🛠️ Admin";
+  if (headerRight) headerRight.insertBefore(adminBtn, document.getElementById("openPremiumBtn"));
+
+  const adminModal = document.createElement("div");
+  adminModal.className = "modal-backdrop hidden";
+  adminModal.innerHTML = `
+    <div class="pm-modal" style="max-width:460px;max-height:85vh;overflow-y:auto;">
+      <div class="pm-badge" style="background:rgba(99,102,241,.22);color:#a5b4fc;">🛠️ ADMIN PANEL</div>
+      <h2 style="font-size:18px;font-weight:900;margin-bottom:12px;">İstifadəçilər və Premium</h2>
+      <div id="adminUsersList" style="text-align:left;margin-bottom:14px;">Yüklənir...</div>
+      <button class="pm-close" id="closeAdminBtn">Bağla</button>
+    </div>
+  `;
+  document.body.appendChild(adminModal);
+
+  let unsubAdmin = null;
+  function checkAdminAccess(user) {
+    if (user && user.email && user.email.toLowerCase() === ADMIN_EMAIL.toLowerCase()) {
+      adminBtn.classList.remove("hidden");
+    } else {
+      adminBtn.classList.add("hidden");
+      adminModal.classList.add("hidden");
+    }
+  }
+  onAuthStateChanged(auth, (user) => checkAdminAccess(user));
+
+  adminBtn.onclick = () => {
+    adminModal.classList.remove("hidden");
+    const list = document.getElementById("adminUsersList");
+    if (unsubAdmin) unsubAdmin();
+    unsubAdmin = onSnapshot(query(collection(db, "leaderboard"), orderBy("updatedAt", "desc"), limit(50)), (snap) => {
+      if (snap.empty) {
+        list.innerHTML = `<div style="color:#94a3b8;text-align:center;">İstifadəçi yoxdur</div>`;
+        return;
+      }
+      list.innerHTML = "";
+      snap.forEach((docSnap) => {
+        const d = docSnap.data();
+        const isP = d.isPremium === true;
+        const row = document.createElement("div");
+        row.className = "lb-row";
+        row.style.marginBottom = "8px";
+        row.innerHTML = `
+          <div>
+            <div style="font-weight:800;font-size:14px;">${d.name || "Oyunçu"} ${isP ? "💎" : ""}</div>
+            <div style="font-size:11px;color:#94a3b8;">⚡ ${d.xp || 0} XP • ✅ ${d.known || 0} söz</div>
+          </div>
+          <button class="copy-btn" style="background:${isP ? "rgba(239,68,68,.2)" : "rgba(88,204,2,.2)"};color:${isP ? "#fca5a5" : "#86efac"};border-color:${isP ? "#ef4444" : "#58cc02"};">
+            ${isP ? "Ləğv et" : "Premium ver"}
+          </button>
+        `;
+        row.querySelector("button").onclick = async () => {
+          try {
+            await updateDoc(doc(db, "leaderboard", docSnap.id), { isPremium: !isP });
+            toast(`${d.name || "Oyunçu"}: ${!isP ? "💎 Premium verildi!" : "Premium ləğv edildi."}`, "ok");
+          } catch (e) {
+            toast("Xəta: " + e.code, "err");
+          }
+        };
+        list.appendChild(row);
+      });
+    });
+  };
+
+  document.getElementById("closeAdminBtn").onclick = () => adminModal.classList.add("hidden");
+  adminModal.onclick = (e) => { if (e.target === adminModal) adminModal.classList.add("hidden"); };
 </script>
 </body>
 </html>
