@@ -150,6 +150,49 @@
     .toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: #0f172a; color: #fff; border: 1px solid rgba(255,255,255,.2); padding: 12px 20px; border-radius: 12px; font-size: 13px; font-weight: 700; z-index: 1000; max-width: 92vw; text-align: center; }
     .toast.err { border-color: #ef4444; color: #fca5a5; }
     .toast.ok { border-color: #58cc02; color: #86efac; }
+
+    /* PREMIUM BUTTON & M10 MODAL */
+    .premium-btn {
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      color: #111827; padding: 8px 14px; border-radius: 999px;
+      font-weight: 800; font-size: 13px; display: flex; align-items: center; gap: 6px;
+      box-shadow: 0 3px 0 #92400e;
+    }
+    .premium-btn:hover { filter: brightness(1.08); }
+    .pm-modal {
+      background: #1e293b; border: 1px solid rgba(245,158,11,.45);
+      border-radius: 22px; padding: 24px; width: 100%; max-width: 400px; text-align: center;
+    }
+    .pm-badge {
+      display: inline-block; background: rgba(245,158,11,.18); color: #fcd34d;
+      font-size: 11px; font-weight: 800; padding: 5px 12px; border-radius: 999px; margin-bottom: 10px;
+    }
+    .pm-price { font-size: 32px; font-weight: 900; color: #fff; margin: 4px 0 14px; }
+    .pm-price span { font-size: 14px; color: #94a3b8; font-weight: 600; }
+    .pm-list {
+      text-align: left; background: rgba(15,23,42,.65); border-radius: 14px;
+      padding: 12px 16px; margin-bottom: 16px; font-size: 13px; line-height: 1.8; color: #e2e8f0;
+    }
+    .m10-box {
+      background: rgba(15,23,42,.9); border: 1px solid rgba(255,255,255,.12);
+      border-radius: 14px; padding: 12px; margin-bottom: 14px;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .m10-num { font-size: 16px; font-weight: 900; color: #4ade80; letter-spacing: .5px; }
+    .copy-btn {
+      background: rgba(56,189,248,.18); color: #7dd3fc; border: 1px solid rgba(56,189,248,.35);
+      padding: 7px 12px; border-radius: 10px; font-size: 12px; font-weight: 800;
+    }
+    .wa-btn {
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+      width: 100%; padding: 13px; border-radius: 14px; text-decoration: none;
+      background: #22c55e; color: #052e16; font-weight: 900; font-size: 14px;
+      box-shadow: 0 4px 0 #15803d; margin-bottom: 10px;
+    }
+    .pm-close {
+      width: 100%; padding: 10px; border-radius: 12px;
+      background: rgba(255,255,255,.08); color: #cbd5e1; font-weight: 700; font-size: 13px;
+    }
   </style>
 </head>
 <body>
@@ -166,6 +209,7 @@
     <div class="stat-chip">🔥 <span id="streakVal">0</span></div>
     <div class="stat-chip">⚡ <span id="xpVal">0</span></div>
     <div class="stat-chip">✅ <span id="knownVal">0</span></div>
+    <button class="premium-btn" id="openPremiumBtn">💎 Premium</button>
     <button class="google-btn" id="loginBtn"><span>G</span> Google (Gmail) ilə daxil ol</button>
     <div class="user-chip hidden" id="userChip">
       <img id="userAvatar" src="" alt="" />
@@ -317,6 +361,37 @@
       <button class="back-btn" id="modalCancelBtn">Ləğv et</button>
       <button class="vs-btn green" id="modalConfirmBtn">Daxil ol</button>
     </div>
+  </div>
+</div>
+
+<div class="modal-backdrop hidden" id="premiumModal">
+  <div class="pm-modal">
+    <div class="pm-badge">💎 WORDGAME PREMIUM</div>
+    <h2 style="font-size:20px;font-weight:900;">Limitsiz öyrən!</h2>
+    <div class="pm-price">2.99 AZN <span>/ ay</span></div>
+
+    <div class="pm-list">
+      ✅ <b>Limitsiz can (ürək)</b> — səhv etsən də dayanma<br>
+      ✅ <b>Reklamsız</b> rahat istifadə<br>
+      ✅ <b>9–11-ci sinif</b> bütün buraxılış sözləri<br>
+      ✅ <b>VS Arenada</b> xüsusi 💎 Premium nişanı
+    </div>
+
+    <div style="font-size:12px;color:#94a3b8;margin-bottom:6px;text-align:left;">
+      1. Bu <b>m10</b> nömrəsinə <b>2.99 AZN</b> göndər:
+    </div>
+    <div class="m10-box">
+      <div class="m10-num" id="m10Number">077 383 19 31</div>
+      <button class="copy-btn" id="copyM10Btn">Kopyala</button>
+    </div>
+
+    <div style="font-size:12px;color:#94a3b8;margin-bottom:8px;text-align:left;">
+      2. Çekin şəklini WhatsApp-a göndər, 5 dəq ərzində aktiv edək:
+    </div>
+    <a class="wa-btn" href="https://wa.me/994773831931?text=Salam!%20WordGame%20Premium%20almaq%20ist%C9%99yir%C9%99m.%20m10%20%C3%B6d%C9%99ni%C5%9F%20%C3%A7ekini%20g%C3%B6nd%C9%99rir%C9%99m." target="_blank">
+      📲 Çeki WhatsApp-a göndər
+    </a>
+    <button class="pm-close" id="closePremiumBtn">Bağla</button>
   </div>
 </div>
 
@@ -935,7 +1010,7 @@
     ]
   };
 
-  const UNIT_EMOJIS = {
+const UNIT_EMOJIS = {
     "Home": "🏠", "Family": "👨‍👩‍👧‍👦", "Day": "⏰", "School": "🎒",
     "Wearing": "👕", "Moving": "🏃", "Town": "🏙️", "Diversity": "🥗",
     "Holiday": "🏕️", "Story": "📖", "Journeys": "✈️", "Heroes": "🦸",
@@ -1229,6 +1304,30 @@
   document.getElementById("vsNextBtn").onclick = () => updateDoc(doc(db, "vs_rooms", currentRoomCode), { word: pickWordObj(), buzzerUid: null, buzzerName: null, roundState: "buzzing", deadline: Date.now() + 15000 });
   function leaveRoom() { if (unsubCurrentRoom) unsubCurrentRoom(); clearInterval(vsTimerInt); currentRoomCode = null; myRole = null; document.getElementById("vsLobby").classList.remove("hidden"); document.getElementById("vsGame").classList.add("hidden"); document.getElementById("vsRoomBadge").textContent = "LOBBİ"; }
   document.getElementById("leaveRoomBtn").onclick = leaveRoom;
+
+  // 💎 PREMIUM & M10 MODAL (077 383 19 31)
+  const openPremiumBtn = document.getElementById("openPremiumBtn");
+  const closePremiumBtn = document.getElementById("closePremiumBtn");
+  const premiumModal = document.getElementById("premiumModal");
+  const copyM10Btn = document.getElementById("copyM10Btn");
+
+  if (openPremiumBtn) openPremiumBtn.onclick = () => premiumModal.classList.remove("hidden");
+  if (closePremiumBtn) closePremiumBtn.onclick = () => premiumModal.classList.add("hidden");
+  if (premiumModal) {
+    premiumModal.onclick = (e) => {
+      if (e.target === premiumModal) premiumModal.classList.add("hidden");
+    };
+  }
+  if (copyM10Btn) {
+    copyM10Btn.onclick = () => {
+      const num = document.getElementById("m10Number").textContent.trim();
+      navigator.clipboard.writeText(num).then(() => {
+        toast("m10 nömrəsi kopyalandı!", "ok");
+        copyM10Btn.textContent = "Kopyalandı ✓";
+        setTimeout(() => copyM10Btn.textContent = "Kopyala", 2000);
+      });
+    };
+  }
 </script>
 </body>
 </html>
