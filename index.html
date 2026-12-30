@@ -1144,7 +1144,6 @@ const UNIT_EMOJIS = {
       document.getElementById("userName").textContent = (user.displayName || "Oyunçu").split(" ")[0];
       document.getElementById("userAvatar").src = user.photoURL || "https://via.placeholder.com/28";
 
-      // Real-time isPremium yoxlaması (Firestore-da isPremium: true edən kimi açılır)
       unsubUserPremium = onSnapshot(doc(db, "leaderboard", user.uid), (snap) => {
         if (snap.exists()) {
           const d = snap.data();
@@ -1225,7 +1224,7 @@ const UNIT_EMOJIS = {
   function startQuiz(title, words) {
     heartsData = loadHearts();
     if (!isPremium && heartsData.count <= 0) {
-      toast("Günlük 5 canın bitib! Limitsiz üçün Premium al.", "err");
+      toast("Günlük 5 canın bitib! Limitsiz üçün Premium al və ya kupon yaz.", "err");
       openPremium();
       return;
     }
@@ -1265,7 +1264,7 @@ const UNIT_EMOJIS = {
           stats.streak = 0; saveLocalStats();
           const hasHeart = spendHeart();
           if (!hasHeart) {
-            toast("Canın bitdi! Limitsiz can üçün Premium aktiv et.", "err");
+            toast("Canın bitdi! Kupon yaz və ya Premium aktiv et.", "err");
             setTimeout(() => openPremium(), 600);
           }
         }
@@ -1278,7 +1277,7 @@ const UNIT_EMOJIS = {
   document.getElementById("nextBtn").onclick = () => {
     heartsData = loadHearts();
     if (!isPremium && heartsData.count <= 0) {
-      toast("Canın bitdi! Limitsiz üçün Premium al.", "err");
+      toast("Canın bitdi! Kupon yaz və ya Premium al.", "err");
       openPremium();
       return;
     }
@@ -1429,7 +1428,7 @@ const UNIT_EMOJIS = {
   }
 
   // 🛠️ YALNIZ SƏNƏ GÖRÜNƏN ADMİN PANEL
-  const ADMIN_EMAIL = "ilhamelizade072@gmail.com"; // <-- BURA ÖZ GMAIL-İNİ YAZ
+  const ADMIN_EMAIL = "ilhamelizade072@gmail.com";
 
   const adminBtn = document.createElement("button");
   adminBtn.className = "premium-btn hidden";
@@ -1502,6 +1501,64 @@ const UNIT_EMOJIS = {
 
   document.getElementById("closeAdminBtn").onclick = () => adminModal.classList.add("hidden");
   adminModal.onclick = (e) => { if (e.target === adminModal) adminModal.classList.add("hidden"); };
+
+  // 🎟️ KUPON SİSTEMİ (+15 CAN) & WHATSAPP QRUPU (070 690 20 64)
+  const COUPONS = {
+    "WORD15": 15,
+    "BAKI15": 15,
+    "ZAZA15": 15,
+    "QORUN15": 15
+  };
+  const USED_COUPONS_KEY = "vocabduo_used_coupons";
+
+  function getUsedCoupons() {
+    return JSON.parse(localStorage.getItem(USED_COUPONS_KEY) || "[]");
+  }
+
+  const pmBox = document.querySelector("#premiumModal .pm-modal");
+  const waBtnEl = pmBox ? pmBox.querySelector(".wa-btn") : null;
+
+  if (pmBox && !document.getElementById("couponBox")) {
+    const couponDiv = document.createElement("div");
+    couponDiv.id = "couponBox";
+    couponDiv.style.cssText = "background:rgba(15,23,42,.85);border:1px dashed rgba(56,189,248,.45);border-radius:14px;padding:12px;margin:14px 0;text-align:left;";
+    couponDiv.innerHTML = `
+      <div style="font-size:12px;font-weight:800;color:#7dd3fc;margin-bottom:6px;">🎟️ Pulsuz +15 Can (Kupon kodu)</div>
+      <div style="display:flex;gap:8px;margin-bottom:8px;">
+        <input id="couponInput" class="vs-input" placeholder="Kuponu yaz (məs: WORD15)" style="flex:1;text-transform:uppercase;padding:8px 10px;font-size:13px;" />
+        <button id="applyCouponBtn" class="copy-btn" style="background:#58cc02;color:#052e16;border:none;white-space:nowrap;">Tətbiq et</button>
+      </div>
+      <div style="font-size:11px;color:#94a3b8;line-height:1.45;">
+        Yeni kuponlar WhatsApp qrupumuzda paylaşılır! Qrupa qoşulmaq üçün:
+        <a href="https://wa.me/994706902064?text=Salam!%20WordGame%20kupon%20payla%C5%9F%C4%B1lan%20WhatsApp%20qrupuna%20qo%C5%9Fulmaq%20ist%C9%99yir%C9%99m." target="_blank" style="color:#4ade80;font-weight:800;text-decoration:none;">
+          070 690 20 64 (WhatsApp-da yaz)
+        </a>
+      </div>
+    `;
+    pmBox.insertBefore(couponDiv, waBtnEl || pmBox.querySelector(".pm-close"));
+
+    document.getElementById("applyCouponBtn").onclick = () => {
+      const code = document.getElementById("couponInput").value.trim().toUpperCase();
+      if (!code) return toast("Kupon kodunu yazın!", "err");
+      if (!COUPONS[code]) return toast("Yanlış və ya vaxtı bitmiş kupon!", "err");
+
+      const used = getUsedCoupons();
+      if (used.includes(code)) return toast("Bu kuponu artıq istifadə etmisən!", "err");
+
+      const bonus = COUPONS[code];
+      heartsData = loadHearts();
+      heartsData.count += bonus;
+      localStorage.setItem(HEARTS_KEY, JSON.stringify(heartsData));
+      updateHeartsUI();
+
+      used.push(code);
+      localStorage.setItem(USED_COUPONS_KEY, JSON.stringify(used));
+
+      document.getElementById("couponInput").value = "";
+      document.getElementById("premiumModal").classList.add("hidden");
+      toast(`🎉 Təbriklər! +${bonus} can əlavə edildi!`, "ok");
+    };
+  }
 </script>
 </body>
 </html>
