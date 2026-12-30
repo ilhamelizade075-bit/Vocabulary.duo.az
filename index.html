@@ -1562,6 +1562,23 @@ const UNIT_EMOJIS = {
       toast(`🎉 Təbriklər! +${bonus} can əlavə edildi!`, "ok");
     };
   }
+
+  // Yuxarı menyuya ayrı 🎟️ Kupon düyməsi
+  const openCouponBtn = document.createElement("button");
+  openCouponBtn.className = "premium-btn";
+  openCouponBtn.style.background = "linear-gradient(135deg, #0ea5e9, #0284c7)";
+  openCouponBtn.style.color = "#fff";
+  openCouponBtn.style.boxShadow = "0 3px 0 #0369a1";
+  openCouponBtn.textContent = "🎟️ Kupon";
+  if (headerRight) headerRight.insertBefore(openCouponBtn, document.getElementById("openPremiumBtn"));
+
+  openCouponBtn.onclick = () => {
+    openPremium();
+    setTimeout(() => {
+      const inp = document.getElementById("couponInput");
+      if (inp) inp.focus();
+    }, 100);
+  };
 </script>
 </body>
 </html>
