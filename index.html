@@ -1523,7 +1523,6 @@ const UNIT_EMOJIS = {
     couponDiv.id = "couponBox";
     couponDiv.style.cssText = "background:rgba(15,23,42,.85);border:1px dashed rgba(56,189,248,.45);border-radius:14px;padding:12px;margin:14px 0;text-align:left;";
     couponDiv.innerHTML = `
-    <div id="couponBox" style="background:rgba(15,23,42,.85);border:1px dashed rgba(56,189,248,.45);border-radius:14px;padding:12px;margin:14px 0;text-align:left;">
       <div style="font-size:12px;font-weight:800;color:#7dd3fc;margin-bottom:6px;">🎟️ Pulsuz +15 Can (Kupon kodu)</div>
       <div style="display:flex;gap:8px;margin-bottom:8px;">
         <input id="couponInput" class="vs-input" placeholder="Kuponu yaz (məs: WORD15)" style="flex:1;text-transform:uppercase;padding:8px 10px;font-size:13px;" />
@@ -1535,11 +1534,13 @@ const UNIT_EMOJIS = {
           070 690 20 64 (WhatsApp-da yaz)
         </a>
       </div>
-    </div>
     `;
     pmBox.insertBefore(couponDiv, waBtnEl || pmBox.querySelector(".pm-close"));
+  }
 
-    document.getElementById("applyCouponBtn").onclick = () => {
+  const applyCouponBtn = document.getElementById("applyCouponBtn");
+  if (applyCouponBtn) {
+    applyCouponBtn.onclick = () => {
       const code = document.getElementById("couponInput").value.trim().toUpperCase();
       if (!code) return toast("Kupon kodunu yazın!", "err");
       if (!COUPONS[code]) return toast("Yanlış və ya vaxtı bitmiş kupon!", "err");
