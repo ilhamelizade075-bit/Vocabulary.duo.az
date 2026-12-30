@@ -1427,7 +1427,7 @@ const UNIT_EMOJIS = {
     };
   }
 
-  // 🛠️ YALNIZ SƏNƏ GÖRÜNƏN ADMİN PANEL
+  // 🛠️ YALNIZ SƏNƏ GÖRÜNƏN ADMİN PANEL (İstifadəçilər + Dinamik Kuponlar)
   const ADMIN_EMAIL = "ilhamelizade072@gmail.com";
 
   const adminBtn = document.createElement("button");
@@ -1441,16 +1441,34 @@ const UNIT_EMOJIS = {
   const adminModal = document.createElement("div");
   adminModal.className = "modal-backdrop hidden";
   adminModal.innerHTML = `
-    <div class="pm-modal" style="max-width:460px;max-height:85vh;overflow-y:auto;">
-      <div class="pm-badge" style="background:rgba(99,102,241,.22);color:#a5b4fc;">🛠️ ADMIN PANEL</div>
-      <h2 style="font-size:18px;font-weight:900;margin-bottom:12px;">İstifadəçilər və Premium</h2>
-      <div id="adminUsersList" style="text-align:left;margin-bottom:14px;">Yüklənir...</div>
+    <div class="pm-modal" style="max-width:480px;max-height:88vh;overflow-y:auto;text-align:left;">
+      <div style="text-align:center;">
+        <div class="pm-badge" style="background:rgba(99,102,241,.22);color:#a5b4fc;">🛠️ ADMIN PANEL</div>
+        <h2 style="font-size:18px;font-weight:900;margin-bottom:12px;">Kuponlar & İstifadəçilər</h2>
+      </div>
+
+      <!-- YENİ KUPON YARATMA -->
+      <div style="background:rgba(15,23,42,.85);border:1px solid rgba(56,189,248,.35);border-radius:14px;padding:12px;margin-bottom:14px;">
+        <div style="font-size:12px;font-weight:800;color:#7dd3fc;margin-bottom:8px;">🎟️ Yeni Kupon Yarat</div>
+        <input id="newCouponCode" class="vs-input" placeholder="Kupon adı (məs: ZAZA15)" style="text-transform:uppercase;margin-bottom:8px;padding:8px 10px;font-size:13px;" />
+        <div style="display:flex;gap:8px;margin-bottom:8px;">
+          <input id="newCouponHearts" class="vs-input" type="number" value="15" min="1" placeholder="Can sayı" style="flex:1;padding:8px 10px;font-size:13px;" />
+          <input id="newCouponLimit" class="vs-input" type="number" value="15" min="1" placeholder="Max adam" style="flex:1;padding:8px 10px;font-size:13px;" />
+        </div>
+        <button id="createCouponBtn" class="vs-btn green" style="width:100%;padding:9px;font-size:13px;">+ Kuponu Yarat</button>
+        <div id="adminCouponsList" style="margin-top:10px;font-size:12px;color:#94a3b8;">Kuponlar yüklənir...</div>
+      </div>
+
+      <!-- İSTİFADƏÇİLƏR -->
+      <div style="font-size:12px;font-weight:800;color:#a5b4fc;margin-bottom:6px;">👥 İstifadəçilər (Premium)</div>
+      <div id="adminUsersList" style="margin-bottom:14px;">Yüklənir...</div>
+
       <button class="pm-close" id="closeAdminBtn">Bağla</button>
     </div>
   `;
   document.body.appendChild(adminModal);
 
-  let unsubAdmin = null;
+  let unsubAdmin = null, unsubAdminCoupons = null;
   function checkAdminAccess(user) {
     if (user && user.email && user.email.toLowerCase() === ADMIN_EMAIL.toLowerCase()) {
       adminBtn.classList.remove("hidden");
@@ -1461,8 +1479,67 @@ const UNIT_EMOJIS = {
   }
   onAuthStateChanged(auth, (user) => checkAdminAccess(user));
 
+  // Admin: Yeni kupon yaratmaq
+  document.getElementById("createCouponBtn").onclick = async () => {
+    const code = document.getElementById("newCouponCode").value.trim().toUpperCase();
+    const hearts = parseInt(document.getElementById("newCouponHearts").value) || 15;
+    const maxUses = parseInt(document.getElementById("newCouponLimit").value) || 15;
+    if (!code) return toast("Kupon adını yaz!", "err");
+    try {
+      await setDoc(doc(db, "coupons", code), {
+        code,
+        hearts,
+        maxUses,
+        usedCount: 0,
+        usedBy: [],
+        createdAt: Date.now()
+      });
+      document.getElementById("newCouponCode").value = "";
+      toast(`🎟️ ${code} kuponu yaradıldı! (${maxUses} nəfər, +${hearts} can)`, "ok");
+    } catch (e) {
+      toast("Xəta: " + e.code, "err");
+    }
+  };
+
   adminBtn.onclick = () => {
     adminModal.classList.remove("hidden");
+
+    // Aktiv kuponları real-time göstər
+    const cList = document.getElementById("adminCouponsList");
+    if (unsubAdminCoupons) unsubAdminCoupons();
+    unsubAdminCoupons = onSnapshot(query(collection(db, "coupons"), orderBy("createdAt", "desc")), (snap) => {
+      if (snap.empty) {
+        cList.innerHTML = `<div style="color:#94a3b8;text-align:center;">Hələ kupon yoxdur.</div>`;
+        return;
+      }
+      cList.innerHTML = "";
+      snap.forEach((docSnap) => {
+        const c = docSnap.data();
+        const used = c.usedCount || 0;
+        const max = c.maxUses || 15;
+        const row = document.createElement("div");
+        row.className = "lb-row";
+        row.style.cssText = "padding:8px 10px;margin-bottom:6px;background:rgba(30,41,59,.8);";
+        row.innerHTML = `
+          <div>
+            <div style="font-weight:800;color:#4ade80;">${c.code} <span style="color:#fcd34d;font-size:11px;">(+${c.hearts} can)</span></div>
+            <div style="font-size:11px;color:#94a3b8;">İstifadə: <b>${used} / ${max}</b> nəfər</div>
+          </div>
+          <button class="logout-btn" style="padding:5px 10px;">Sil</button>
+        `;
+        row.querySelector("button").onclick = async () => {
+          try {
+            await deleteDoc(doc(db, "coupons", docSnap.id));
+            toast(`${c.code} silindi!`, "ok");
+          } catch (e) {
+            toast("Silinmədi: " + e.code, "err");
+          }
+        };
+        cList.appendChild(row);
+      });
+    });
+
+    // İstifadəçiləri real-time göstər
     const list = document.getElementById("adminUsersList");
     if (unsubAdmin) unsubAdmin();
     unsubAdmin = onSnapshot(query(collection(db, "leaderboard"), orderBy("updatedAt", "desc"), limit(50)), (snap) => {
@@ -1502,15 +1579,8 @@ const UNIT_EMOJIS = {
   document.getElementById("closeAdminBtn").onclick = () => adminModal.classList.add("hidden");
   adminModal.onclick = (e) => { if (e.target === adminModal) adminModal.classList.add("hidden"); };
 
-  // 🎟️ KUPON SİSTEMİ (+15 CAN) & WHATSAPP QRUPU (070 690 20 64)
-  const COUPONS = {
-    "WORD15": 15,
-    "BAKI15": 15,
-    "ZAZA15": 15,
-    "QORUN15": 15
-  };
+  // 🎟️ KUPON SİSTEMİ (Firestore Limitli) & WHATSAPP QRUPU (070 690 20 64)
   const USED_COUPONS_KEY = "vocabduo_used_coupons";
-
   function getUsedCoupons() {
     return JSON.parse(localStorage.getItem(USED_COUPONS_KEY) || "[]");
   }
@@ -1525,7 +1595,7 @@ const UNIT_EMOJIS = {
     couponDiv.innerHTML = `
       <div style="font-size:12px;font-weight:800;color:#7dd3fc;margin-bottom:6px;">🎟️ Pulsuz +15 Can (Kupon kodu)</div>
       <div style="display:flex;gap:8px;margin-bottom:8px;">
-        <input id="couponInput" class="vs-input" placeholder="Kuponu yaz (məs: WORD15)" style="flex:1;text-transform:uppercase;padding:8px 10px;font-size:13px;" />
+        <input id="couponInput" class="vs-input" placeholder="Kuponu yaz" style="flex:1;text-transform:uppercase;padding:8px 10px;font-size:13px;" />
         <button id="applyCouponBtn" class="copy-btn" style="background:#58cc02;color:#052e16;border:none;white-space:nowrap;">Tətbiq et</button>
       </div>
       <div style="font-size:11px;color:#94a3b8;line-height:1.45;">
@@ -1540,26 +1610,47 @@ const UNIT_EMOJIS = {
 
   const applyCouponBtn = document.getElementById("applyCouponBtn");
   if (applyCouponBtn) {
-    applyCouponBtn.onclick = () => {
+    applyCouponBtn.onclick = async () => {
       const code = document.getElementById("couponInput").value.trim().toUpperCase();
       if (!code) return toast("Kupon kodunu yazın!", "err");
-      if (!COUPONS[code]) return toast("Yanlış və ya vaxtı bitmiş kupon!", "err");
 
-      const used = getUsedCoupons();
-      if (used.includes(code)) return toast("Bu kuponu artıq istifadə etmisən!", "err");
+      const localUsed = getUsedCoupons();
+      if (localUsed.includes(code)) return toast("Bu kuponu artıq istifadə etmisən!", "err");
 
-      const bonus = COUPONS[code];
-      heartsData = loadHearts();
-      heartsData.count += bonus;
-      localStorage.setItem(HEARTS_KEY, JSON.stringify(heartsData));
-      updateHeartsUI();
+      try {
+        const ref = doc(db, "coupons", code);
+        const snap = await getDoc(ref);
+        if (!snap.exists()) return toast("Yanlış və ya silinmiş kupon!", "err");
 
-      used.push(code);
-      localStorage.setItem(USED_COUPONS_KEY, JSON.stringify(used));
+        const c = snap.data();
+        const usedBy = Array.isArray(c.usedBy) ? c.usedBy : [];
+        const uid = myUid();
 
-      document.getElementById("couponInput").value = "";
-      document.getElementById("premiumModal").classList.add("hidden");
-      toast(`🎉 Təbriklər! +${bonus} can əlavə edildi!`, "ok");
+        if (usedBy.includes(uid)) return toast("Bu kuponu artıq istifadə etmisən!", "err");
+        if ((c.usedCount || 0) >= (c.maxUses || 15)) {
+          return toast(`Bu kuponun ${c.maxUses || 15} nəfərlik limiti bitib!`, "err");
+        }
+
+        await updateDoc(ref, {
+          usedCount: (c.usedCount || 0) + 1,
+          usedBy: [...usedBy, uid]
+        });
+
+        const bonus = c.hearts || 15;
+        heartsData = loadHearts();
+        heartsData.count += bonus;
+        localStorage.setItem(HEARTS_KEY, JSON.stringify(heartsData));
+        updateHeartsUI();
+
+        localUsed.push(code);
+        localStorage.setItem(USED_COUPONS_KEY, JSON.stringify(localUsed));
+
+        document.getElementById("couponInput").value = "";
+        document.getElementById("premiumModal").classList.add("hidden");
+        toast(`🎉 Təbriklər! +${bonus} can əlavə edildi!`, "ok");
+      } catch (e) {
+        toast("Kupon yoxlanmadı: " + e.code, "err");
+      }
     };
   }
 
